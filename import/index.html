@@ -833,9 +833,31 @@
           bekommt gar keinen Lauf, sondern eine Liste zum Wischen.
           Dauerbewegung loest bei manchen Menschen Schwindel aus.
        Das Tempo steckt in --band-dauer: groesser = langsamer. ══ */
+    /* ── STOLZ-BLOCK ── */
+    .stolz { text-align: center; margin-top: 2.5rem; }
+    .stolz-sterne {
+      display: flex; justify-content: center; gap: 0.4rem;
+      color: #D9A520; margin-bottom: 1.1rem;
+    }
+    .stolz-sterne svg { width: 34px; height: 34px; display: block; }
+    .stolz-satz {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: clamp(1.6rem, 4vw, 2.3rem); line-height: 1.2;
+      font-weight: 400; color: var(--text); margin: 0 0 0.9rem;
+    }
+    .stolz-satz em { font-style: italic; color: var(--text-gruen-gross); }
+    .stolz-sub {
+      font-size: 0.95rem; line-height: 1.7; font-weight: 300;
+      color: var(--text-leise); margin: 0;
+    }
+    @media (max-width: 768px) {
+      .stolz-sterne svg { width: 27px; height: 27px; }
+      .stolz-sub br { display: none; }
+    }
+
     .stimmen-band {
       --band-dauer: 64s;
-      margin-top: 3.25rem;
+      margin-top: 2.75rem;
       overflow: hidden;
       position: relative;
       /* Weicher Verlauf an beiden Raendern: die Karten verschwinden
@@ -2276,6 +2298,17 @@
          hat, bekommt stattdessen eine ruhige Liste zum Wischen.
          Neue Bewertung aufnehmen: eine <figure class="stimme-card"> in
          BEIDE Spuren kopieren, sonst stockt der Lauf. -->
+    <!-- STOLZ-BLOCK — bewusst OHNE Zahlen.
+         Keine Note, keine Anzahl: beides veraltet still und muesste
+         staendig nachgezogen werden. Vier Sterne und "gut bewertet"
+         stimmen im ganzen Bereich von 4,0 bis 5,0. Die taggenauen
+         Werte stehen hinter dem Google-Knopf weiter unten. -->
+    <div class="stolz a-blende a-takt-2">
+      <div class="stolz-sterne" aria-label="Gut bewertet bei Google"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg></div>
+      <p class="stolz-satz">Gut bewertet <em>bei Google</em></p>
+      <p class="stolz-sub">Von den Menschen, die bei uns auf dem Stuhl sitzen.<br>Darauf sind wir ein bisschen stolz.</p>
+    </div>
+
     <div class="stimmen-band a-blende a-takt-3" id="stimmen-band">
       <div class="stimmen-spur" id="stimmen-spur">
         <figure class="stimme-card" data-geschlecht="w">
