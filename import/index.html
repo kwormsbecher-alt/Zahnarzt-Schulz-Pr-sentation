@@ -846,6 +846,16 @@
       font-weight: 400; color: var(--text); margin: 0 0 0.9rem;
     }
     .stolz-satz em { font-style: italic; color: var(--text-gruen-gross); }
+    /* Schriftenwechsel beim ersten Sichtbarwerden. Die feste Breite
+       verhindert, dass die Zeile bei jedem Wechsel springt — sie wird
+       beim Laden aus der Endschrift gemessen. */
+    .stolz-a, .stolz-b { display: inline-block; }
+    .stolz-satz.spielt .stolz-a,
+    .stolz-satz.spielt .stolz-b { text-align: center; white-space: nowrap; }
+    /* Die vier Google-Farben, nur fuer den kurzen Moment am Ende. */
+    .stolz-g .gb { transition: color 0.45s ease; }
+    .stolz-satz .stolz-g { font-style: inherit; }
+
     .stolz-sub {
       font-size: 0.95rem; line-height: 1.7; font-weight: 300;
       color: var(--text-leise); margin: 0;
@@ -2305,7 +2315,7 @@
          Werte stehen hinter dem Google-Knopf weiter unten. -->
     <div class="stolz a-blende a-takt-2">
       <div class="stolz-sterne" aria-label="Gut bewertet bei Google"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg></div>
-      <p class="stolz-satz">Gut bewertet <em>bei Google</em></p>
+      <p class="stolz-satz" id="stolz-satz"><span class="stolz-a">Gut bewertet</span> <em class="stolz-b">bei <span class="stolz-g">Google</span></em></p>
       <p class="stolz-sub">Von den Menschen, die bei uns auf dem Stuhl sitzen.<br>Darauf sind wir ein bisschen stolz.</p>
     </div>
 
@@ -3724,6 +3734,113 @@
   }
   /* Letzter Wert = Anteil der Kartenbreite an der Karussell-Breite */
   initKarussell('.leistungen-grid', 'leistungen-dots', 'coverflow', 0.78);
+  /* ── SCHRIFTENSPIEL AM STOLZ-SATZ ─────────────────────────────────
+     "Gut bewertet" und "bei Google" wechseln kurz durch verschiedene
+     Schriften und landen dann in der eigenen. Zum Schluss leuchtet
+     "Google" einmal in seinen vier Farben auf.
+
+     Nur Systemschriften — keine von fremden Servern geladene Schrift,
+     sonst gingen Besucherdaten dorthin. Auf Geraeten, denen eine
+     fehlt, greift der Fallback dahinter.
+
+     DAUER: unten in SPIEL_MS. 2600 ms sind bewusst kurz gewaehlt.
+     Laenger wirkt auf einer Arztpraxis-Seite schnell wie ein Fehler,
+     und wer mit Zahnschmerzen die Oeffnungszeiten sucht, will keinen
+     flackernden Text. Wert einfach hochsetzen, wenn es laenger sein soll. */
+  (function () {
+    const satz = document.getElementById('stolz-satz');
+    if (!satz) return;
+    const a = satz.querySelector('.stolz-a');
+    const b = satz.querySelector('.stolz-b');
+    const g = satz.querySelector('.stolz-g');
+    if (!a || !b || !g) return;
+
+    const SPIEL_MS   = 2600;   // wie lange gewechselt wird
+    const TAKT_MS    = 130;    // Abstand zwischen zwei Schriften
+    const FARBEN_MS  = 900;    // wie lange Google bunt bleibt
+
+    const SCHRIFTEN = [
+      "Georgia, serif",
+      "'Times New Roman', Times, serif",
+      "'Courier New', Courier, monospace",
+      "Verdana, Geneva, sans-serif",
+      "'Trebuchet MS', Helvetica, sans-serif",
+      "Palatino, 'Palatino Linotype', 'Book Antiqua', serif",
+      "Impact, Haettenschweiler, sans-serif",
+      "'Arial Black', Gadget, sans-serif",
+      "Tahoma, Geneva, sans-serif",
+      "'Lucida Sans Unicode', 'Lucida Grande', sans-serif"
+    ];
+    const GOOGLE = ['#4285F4', '#EA4335', '#FBBC05', '#4285F4', '#34A853', '#EA4335'];
+
+    /* Wer Bewegung reduziert hat, bekommt den Satz sofort fertig —
+       schnelle Wechsel koennen unangenehm bis ausloesend sein. */
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let gelaufen = false;
+
+    function spielen() {
+      if (gelaufen) return;
+      gelaufen = true;
+
+      /* Mindestbreite festhalten, damit die Zeile nicht bei jeder neuen
+         Schrift hin und her springt. Keine feste Breite: eine breite
+         Schrift wie Impact passte sonst nicht hinein und der Satz braeche
+         mitten im Wort um. */
+      a.style.minWidth = a.offsetWidth + 'px';
+      b.style.minWidth = b.offsetWidth + 'px';
+      satz.classList.add('spielt');
+
+      let i = 0;
+      const uhr = setInterval(() => {
+        /* Beide Haelften bekommen unabhaengig voneinander eine zufaellige
+           Schrift — das wirkt lebendiger als ein Gleichschritt. */
+        a.style.fontFamily = SCHRIFTEN[Math.floor(Math.random() * SCHRIFTEN.length)];
+        b.style.fontFamily = SCHRIFTEN[Math.floor(Math.random() * SCHRIFTEN.length)];
+        i++;
+      }, TAKT_MS);
+
+      setTimeout(() => {
+        clearInterval(uhr);
+        /* Zurueck in die eigene Schrift … */
+        a.style.fontFamily = '';
+        b.style.fontFamily = '';
+        a.style.minWidth = '';
+        b.style.minWidth = '';
+        satz.classList.remove('spielt');
+
+        /* … und "Google" leuchtet Buchstabe fuer Buchstabe auf. */
+        const wort = g.textContent;
+        g.textContent = '';
+        [...wort].forEach((zeichen, nr) => {
+          const span = document.createElement('span');
+          span.className = 'gb';
+          span.textContent = zeichen;
+          g.appendChild(span);
+          setTimeout(() => { span.style.color = GOOGLE[nr % GOOGLE.length]; }, nr * 70);
+        });
+
+        /* Danach wieder in die ruhige Hausfarbe. */
+        setTimeout(() => {
+          g.querySelectorAll('.gb').forEach(sp => { sp.style.color = ''; });
+        }, wort.length * 70 + FARBEN_MS);
+      }, SPIEL_MS);
+    }
+
+    /* Erst starten, wenn der Satz wirklich zu sehen ist — sonst laeuft
+       die Animation ab, waehrend der Besucher noch ganz oben steht. */
+    if ('IntersectionObserver' in window) {
+      const beobachter = new IntersectionObserver((eintraege) => {
+        eintraege.forEach(e => {
+          if (e.isIntersecting) { spielen(); beobachter.disconnect(); }
+        });
+      }, { threshold: 0.6 });
+      beobachter.observe(satz);
+    } else {
+      spielen();
+    }
+  })();
+
   /* ── BEWERTUNGS-LAUFBAND ──────────────────────────────────────────
      Zwei Aufgaben: jeder Karte eine passende Figur geben, und die Spur
      verdoppeln, damit der Lauf nahtlos weiterlaeuft.
