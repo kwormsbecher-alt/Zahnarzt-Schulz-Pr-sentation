@@ -2015,21 +2015,65 @@
       }
       .leistungen-grid::-webkit-scrollbar { display: none; }
       .leistungen-grid { padding: 1.25rem 11% 1.5rem; perspective: 1200px; }
-      /* Auf dem Handy kein Laufband: zum Wischen, damit man in Ruhe
-         lesen kann und der Akku nicht durch Dauerbewegung leidet. */
+      /* Auf dem Handy kein Laufband, sondern dasselbe Karussell wie bei
+         den Leistungen: wischen, einrasten, Punkte darunter. Dafuer muss
+         die SPUR der scrollende Bereich sein (nicht mehr das Band) — das
+         Skript rechnet mit genau einem Element, das zugleich scrollt und
+         die Karten nebeneinander legt. Suchbegriff: initKarussell */
       .stimmen-band {
+        overflow: visible;
+        -webkit-mask-image: none; mask-image: none;
+        padding: 0;
+      }
+      .stimmen-band + .stimmen-band { margin-top: 0.9rem; }
+      /* align-items: center — die Zitate sind verschieden lang. Bei
+         "stretch" bekaeme jede Karte die Hoehe der laengsten und unter
+         kurzen Texten stuende eine riesige weisse Flaeche; bei "start"
+         haengen alle oben und der ganze Rest sammelt sich unten vor den
+         Punkten. Zentriert verteilt sich die Luft auf beide Seiten, und
+         die mittige Karte wirkt, als schwebe sie.
+         Die Innenabstaende oben und unten sind Luft fuer den Faecher:
+         die seitlichen Karten kippen und rutschen nach unten, und ohne
+         diese Luft wuerden sie an der Kante abgeschnitten. */
+      .stimmen-spur {
+        animation: none; width: auto; gap: 0.9rem; align-items: center;
         overflow-x: auto; scroll-snap-type: x mandatory;
         scrollbar-width: none; -webkit-overflow-scrolling: touch;
-        -webkit-mask-image: none; mask-image: none;
-        padding: 0 7% 0.5rem;
+        padding: 1.1rem 8% 2.2rem;
       }
-      .stimmen-band::-webkit-scrollbar { display: none; }
-      .stimmen-band + .stimmen-band { margin-top: 0.9rem; }
-      /* align-items: start — sonst bekommt jede Karte die Hoehe der
-         laengsten, und beim Wischen steht unter kurzen Texten eine
-         riesige weisse Flaeche. */
-      .stimmen-spur { animation: none; width: auto; gap: 0.9rem; align-items: flex-start; }
-      .stimme-card { width: 80vw; flex: 0 0 80vw; scroll-snap-align: center; }
+      .stimmen-spur::-webkit-scrollbar { display: none; }
+      /* Unter der Spur liegt schon Luft, deshalb ruecken die Punkte naeher */
+      #stimmen-dots { margin-top: 0.4rem; }
+      .stimme-card {
+        width: 80vw; flex: 0 0 80vw; scroll-snap-align: center;
+        will-change: transform;
+        box-shadow: 0 2px 8px rgba(46,51,48,0.04);
+        /* transform fehlt hier mit Absicht: den rechnet das Karussell bei
+           jedem Bild neu, ein Uebergang wuerde hinterherhinken. */
+        transition: box-shadow 0.4s ease, border-color 0.4s ease;
+      }
+      /* Die Kopien fuer die Endlosschleife sind sonst display:block und
+         verlieren damit den Spaltenaufbau der Karte. */
+      .stimme-card.karussell-klon { display: flex; }
+      /* Die Karte in der Mitte tritt hervor: kraeftigerer Schatten,
+         deutlicherer Rand — und ihre Sterne leuchten einmal kurz auf. */
+      .stimme-card.ist-mitte {
+        box-shadow: 0 10px 24px rgba(46,51,48,0.13);
+        border-color: rgba(107,127,104,0.42);
+      }
+      .stimme-card.ist-mitte .stimme-sterne svg { animation: stern-an 0.55s ease both; }
+      .stimme-card.ist-mitte .stimme-sterne svg:nth-child(2) { animation-delay: 0.07s; }
+      .stimme-card.ist-mitte .stimme-sterne svg:nth-child(3) { animation-delay: 0.14s; }
+      .stimme-card.ist-mitte .stimme-sterne svg:nth-child(4) { animation-delay: 0.21s; }
+      .stimme-card.ist-mitte .stimme-sterne svg:nth-child(5) { animation-delay: 0.28s; }
+      @keyframes stern-an {
+        0%   { transform: scale(1) rotate(0deg); }
+        45%  { transform: scale(1.4) rotate(-9deg); }
+        100% { transform: scale(1) rotate(0deg); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .stimme-card.ist-mitte .stimme-sterne svg { animation: none; }
+      }
       .leistung-card {
         flex: 0 0 78%;
         scroll-snap-align: center;
@@ -2543,6 +2587,8 @@
     <div class="stimmen-band rueckwaerts a-blende a-takt-3" id="stimmen-band-2" hidden>
       <div class="stimmen-spur" id="stimmen-spur-2"></div>
     </div>
+    <!-- Punkte nur auf dem Handy sichtbar (siehe .karussell-dots) -->
+    <div class="karussell-dots" id="stimmen-dots" aria-label="Bewertungen durchblättern"></div>
 
     <div class="stimmen-cta">
       <!-- Direkt ins Google-Bewertungsfenster. Die lange Kennung ist die
@@ -3833,6 +3879,9 @@
           card.style.opacity = (1 - a * 0.35).toFixed(3);
         }
       });
+      /* Die mittigste Karte bekommt eine Klasse — damit kann das CSS sie
+         hervorheben (bei den Bewertungen: Schatten und leuchtende Sterne). */
+      alle.forEach(c => c.classList.toggle('ist-mitte', c === letzteNaechste));
       const aktiv = letzteNaechste ? parseInt(letzteNaechste.dataset.index, 10) : 0;
       dots.forEach((d, i) => d.classList.toggle('active', i === aktiv));
     }
@@ -4144,9 +4193,16 @@
     /* Wer Bewegung reduziert hat, bekommt keinen Lauf — dann waere eine
        zweite Spur nur doppelter Text fuer Vorleseprogramme. */
     const ruhig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const schmal = window.matchMedia('(max-width: 768px)').matches;
+    /* 600px, nicht 768 — genau die Breite, ab der das Karussell greift.
+       Vorher klaffte dazwischen eine Luecke ohne beides. */
+    const schmal = window.matchMedia('(max-width: 600px)').matches;
     if (ruhig || schmal) {
       spur.style.animation = 'none';
+      /* Handy: aus der Spur wird das gewischte Karussell mit Punkten,
+         Faecher-Effekt und Endlosschleife — dieselbe Mechanik wie bei den
+         Leistungen. Erst hier aufrufen, nicht frueher: die Kopien fuer die
+         Schleife sollen die zugewiesenen Figuren schon mitbringen. */
+      if (schmal) initKarussell('#stimmen-spur', 'stimmen-dots', 'faecher', 0.84);
       return;
     }
 
