@@ -1596,7 +1596,59 @@
     .nach-oben.sichtbar { opacity: 1; pointer-events: auto; transform: none; }
     .nach-oben.sichtbar:hover { background: var(--notfall2); transform: translateY(-2px); }
     .nach-oben svg { flex-shrink: 0; }
-    .notfall-fab.eingefahren ~ .nach-oben { bottom: 1.5rem; }
+    /* Frueher rutschte der Pfeil nach unten, wenn der Kontakt-Knopf wegfuhr.
+       Das geht nicht mehr: unten rechts steht jetzt der Bewertungsknopf, der
+       bleibt. Der Pfeil behaelt deshalb immer seinen Platz darueber. */
+
+    /* ── KLEINER BEWERTUNGSKNOPF (Google-G mit Sternchen) ──
+       Sitzt links neben dem Kontakt-Knopf und springt zum Bewertungs-
+       abschnitt. Bewusst zurueckhaltend: weiss statt bunt, so hoch wie der
+       Pfeilknopf. Am Rechner waechst beim Zeigen das Wort "Bewertungen"
+       heraus, auf dem Handy bleibt nur der Kreis.
+       Der Abstand nach rechts richtet sich nach der Breite des Kontakt-
+       Knopfs — die steht in --kontakt-breite und wird unten im Skript
+       gemessen (Suchbegriff: kontakt-breite). Faehrt der Kontakt-Knopf im
+       Kontakt-Abschnitt weg, rutscht dieser Knopf in die Ecke nach. */
+    .bewertung-fab {
+      position: fixed; z-index: 241;
+      right: calc(1.5rem + var(--kontakt-breite, 196px) + 0.6rem);
+      bottom: 1.5rem;
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      height: 45px; padding: 0 13px; box-sizing: border-box;
+      background: #fff; color: var(--text);
+      border: 1px solid rgba(107,127,104,0.3); border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(46,51,48,0.15);
+      font-family: 'Inter', sans-serif; font-size: 0.82rem; font-weight: 600;
+      text-decoration: none; cursor: pointer; white-space: nowrap;
+      transition: right 0.45s cubic-bezier(0.4,0,0.2,1), box-shadow 0.2s,
+                  transform 0.35s cubic-bezier(0.4,0,0.2,1), opacity 0.4s;
+    }
+    .bewertung-fab:hover { box-shadow: 0 12px 28px rgba(46,51,48,0.2); transform: translateY(-2px); }
+    .bewertung-fab.allein { right: 1.5rem; }
+    .bewertung-fab-g { position: relative; display: flex; flex-shrink: 0; }
+    .bewertung-fab-stern {
+      position: absolute; top: -7px; right: -7px;
+      width: 16px; height: 16px; border-radius: 50%;
+      background: #fff; box-shadow: 0 1px 4px rgba(46,51,48,0.25);
+      display: flex; align-items: center; justify-content: center;
+      color: #D9A520;
+    }
+    /* Das Wort bleibt eingeklappt, bis jemand mit der Maus draufzeigt oder
+       per Tastatur hinspringt. margin-left holt die Flex-Luecke zurueck,
+       solange nichts zu sehen ist. */
+    .bewertung-fab-text {
+      max-width: 0; overflow: hidden; opacity: 0; margin-left: -0.45rem;
+      transition: max-width 0.42s cubic-bezier(0.3,0.9,0.3,1),
+                  opacity 0.28s, margin-left 0.42s cubic-bezier(0.3,0.9,0.3,1);
+    }
+    .bewertung-fab:hover .bewertung-fab-text,
+    .bewertung-fab:focus-visible .bewertung-fab-text { max-width: 9rem; opacity: 1; margin-left: 0; }
+    body.cookie-offen .bewertung-fab { opacity: 0; pointer-events: none; transform: translateY(20px); }
+    body.menu-offen .bewertung-fab { opacity: 0; pointer-events: none; transform: translateX(160%); }
+    @media (prefers-reduced-motion: reduce) {
+      .bewertung-fab, .bewertung-fab-text { transition: opacity 0.2s; }
+      .bewertung-fab:hover { transform: none; }
+    }
     body.menu-offen .nach-oben,
     body.cookie-offen .nach-oben { opacity: 0; pointer-events: none; transform: translateY(14px) scale(0.9); }
 
@@ -1728,7 +1780,13 @@
          den Rand gerueckt; die Karte selbst rechnet sich fliessend aus. */
       .notfall-fab { right: 1rem; bottom: 1rem; padding: 0.8rem 1.2rem; font-size: 0.86rem; }
       .nach-oben { right: 1rem; bottom: calc(1rem + 44px + 0.75rem); width: 44px; height: 44px; }
-      .notfall-fab.eingefahren ~ .nach-oben { bottom: 1rem; }
+      .bewertung-fab {
+        right: calc(1rem + var(--kontakt-breite, 178px) + 0.5rem);
+        bottom: 1rem; height: 44px; padding: 0 12px;
+      }
+      /* .allein ist zweiklassig und schlaegt die Zeile darueber unabhaengig
+         von der Reihenfolge — deshalb hier nochmal mit dem Handy-Abstand */
+      .bewertung-fab.allein { right: 1rem; }
     }
 
     /* ── COOKIE-BANNER ── */
@@ -3064,6 +3122,16 @@
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
   Kontakt aufnehmen
 </button>
+<!-- Kleiner Bewertungsknopf links neben dem Kontakt-Knopf -->
+<a class="bewertung-fab" id="bewertung-fab" href="#stimmen"
+   onclick="scrollToSection('stimmen'); this.blur(); return false;"
+   aria-label="Zu unseren Bewertungen bei Google springen">
+  <span class="bewertung-fab-g" aria-hidden="true">
+    <svg width="18" height="18" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+    <span class="bewertung-fab-stern"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.26 6.85.77-5.05 4.66 1.36 6.76L12 17.1l-6.06 3.35 1.36-6.76L2.25 9.03l6.85-.77z"/></svg></span>
+  </span>
+  <span class="bewertung-fab-text">Bewertungen</span>
+</a>
 <!-- Zurueck nach oben: muss direkt hinter dem Kontakt-Knopf stehen, damit er
      an dessen Platz rutschen kann, wenn der Kontakt-Knopf wegfaehrt -->
 <button class="nach-oben" id="nach-oben" type="button" aria-label="Zurück nach oben" tabindex="-1">
@@ -3416,10 +3484,36 @@
     const fab = document.querySelector('.notfall-fab');
     const kontakt = document.getElementById('kontakt');
     if (!fab || !kontakt || !('IntersectionObserver' in window)) return;
+    const bew = document.getElementById('bewertung-fab');
     const obs = new IntersectionObserver((entries) => {
-      entries.forEach(e => fab.classList.toggle('eingefahren', e.isIntersecting));
+      entries.forEach(e => {
+        fab.classList.toggle('eingefahren', e.isIntersecting);
+        /* Faehrt der Kontakt-Knopf weg, rutscht der Bewertungsknopf in die
+           freigewordene Ecke nach */
+        if (bew) bew.classList.toggle('allein', e.isIntersecting);
+      });
     }, { threshold: 0 });
     obs.observe(kontakt);
+  })();
+
+  /* kontakt-breite: Der Bewertungsknopf steht links neben dem Kontakt-Knopf.
+     Dessen Breite haengt an der Schrift, deshalb wird sie gemessen und als
+     CSS-Variable hinterlegt — erst wenn die Schriften geladen sind, sonst
+     misst man die Ersatzschrift. */
+  (function () {
+    const fab = document.querySelector('.notfall-fab');
+    if (!fab) return;
+    let geplant = false;
+    function messen() {
+      geplant = false;
+      /* beim Wegfahren nicht messen — da ist der Knopf schon verschoben */
+      const b = Math.round(fab.getBoundingClientRect().width);
+      if (b > 0) document.documentElement.style.setProperty('--kontakt-breite', b + 'px');
+    }
+    function anstossen() { if (!geplant) { geplant = true; requestAnimationFrame(messen); } }
+    messen();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(messen);
+    window.addEventListener('resize', anstossen);
   })();
 
   /* ── ZURUECK NACH OBEN ──
