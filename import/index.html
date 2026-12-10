@@ -3847,7 +3847,7 @@
     const echte = [...grid.children];
     const mq = window.matchMedia('(max-width: 600px)');
     const ruhig = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let raf = null, ruheTimer = null, letzteNaechste = null, positioniert = false;
+    let raf = null, letzteNaechste = null, positioniert = false;
     let letzteScrollPos = -1, springtGerade = false, nullpunkt = 0, letzteBreite = -1;
 
     echte.forEach((k, i) => { k.dataset.index = i; });
@@ -3890,22 +3890,12 @@
     /* Linke Kante der Karte innerhalb des Streifens */
     function links(karte) { return karte.offsetLeft - nullpunkt; }
 
-    /* Einrasten voruebergehend abschalten bzw. wieder zulassen */
-    let rastetNicht = false;
-    function rastenAus() { rastetNicht = true; grid.style.scrollSnapType = 'none'; }
-    function rastenAn() {
-      if (!rastetNicht) return;
-      rastetNicht = false;
-      grid.style.scrollSnapType = '';
-    }
-
     function mittigePosition(karte) {
       const max = Math.max(0, grid.scrollWidth - grid.clientWidth);
       const ziel = links(karte) - (grid.clientWidth - karte.offsetWidth) / 2;
       return Math.max(0, Math.min(max, ziel));
     }
     function zentriere(karte, sanft) {
-      rastenAn();
       const ziel = mittigePosition(karte);
       if (sanft) grid.scrollTo({ left: ziel, behavior: 'smooth' });
       else grid.scrollLeft = ziel;
@@ -3947,33 +3937,36 @@
     }
     function anfordern() { if (!raf) raf = requestAnimationFrame(update); }
 
-    /* Ruht das Wischen auf einer Kopie, unsichtbar zum Original springen */
-    function springeWennKlon() {
-      ruheTimer = null;
-      if (!letzteNaechste || !letzteNaechste.classList.contains('karussell-klon')) return;
-      /* Nur umsetzen, wenn die Kopie auch wirklich mittig steht. Sonst
-         laeuft die Bewegung noch und der Sprung waere sichtbar. */
-      const versatz = links(letzteNaechste) + letzteNaechste.offsetWidth / 2
-                      - (grid.scrollLeft + grid.clientWidth / 2);
-      if (Math.abs(versatz) > letzteNaechste.offsetWidth * 0.25) {
-        ruheTimer = setTimeout(springeWennKlon, 180);
-        return;
-      }
-      /* Zielposition absolut setzen statt die aktuelle Lage zu verschieben:
-         so steht die echte Karte danach garantiert mittig und eine
-         eventuelle Schieflage wird dabei begradigt. */
-      const original = echte[parseInt(letzteNaechste.dataset.index, 10)];
+    /* ── ENDLOS, OHNE ANSCHLAG ───────────────────────────────────────
+       Frueher wurde erst umgesetzt, wenn das Wischen zur Ruhe kam. Wer
+       schnell und weit wischte, kam dabei am aeussersten Rand der Spur an
+       — und dort ging es nicht weiter: das Karussell steckte fest.
+
+       Jetzt wird sofort umgesetzt, sobald die Position in den Randbereich
+       geraet, und zwar um GENAU eine volle Runde (alle echten Karten).
+       Weil der Versatz exakt einer Runde entspricht, steht hinterher
+       dieselbe Karte an derselben Stelle auf dem Bildschirm — zu sehen ist
+       also nichts, aber links und rechts liegt wieder Vorrat. Der Rand
+       wird dadurch nie erreicht, und genau deshalb kann es nicht mehr
+       haengenbleiben. Suchbegriff: endlosHalten */
+    function schrittweite() {
+      return alle.length > 1 ? links(alle[1]) - links(alle[0]) : 0;
+    }
+    function endlosHalten() {
+      const s = schrittweite();
+      if (!s || echte.length < 2) return;
+      const runde = echte.length * s;
+      /* Eine halbe Karte Zugabe, damit beim Einrasten nicht hin- und
+         hergesprungen wird, wenn die Position genau auf der Grenze liegt. */
+      const untere = mittigePosition(echte[0]) - s / 2;
+      const obere  = mittigePosition(echte[echte.length - 1]) + s / 2;
+      let pos = grid.scrollLeft;
+      if (pos < untere) pos += runde;
+      else if (pos > obere) pos -= runde;
+      else return;
       springtGerade = true;
-      /* Fuer das Umsetzen das Einrasten abschalten - und erst wieder
-         einschalten, wenn der Finger das naechste Mal das Karussell
-         beruehrt. Sonst deutet der Browser den gesetzten Sprung als
-         Bewegung mit Richtung und zieht anschliessend von selbst zum
-         naechsten Rastpunkt weiter; dieser Nachlauf hat eine Karte
-         uebersprungen und einen zweiten Umsprung ausgeloest. */
-      rastenAus();
-      grid.scrollLeft = mittigePosition(original);
-      letzteScrollPos = grid.scrollLeft;
-      letzteNaechste = original;
+      grid.scrollLeft = pos;
+      letzteScrollPos = pos;
       setTimeout(() => { springtGerade = false; }, 60);
       anfordern();
     }
@@ -4005,23 +3998,11 @@
         grid.style.columnGap = '';
       }
     }
-    /* Beruehrt der Nutzer das Karussell, darf wieder eingerastet werden */
-    ['touchstart', 'pointerdown', 'wheel'].forEach(ev =>
-      grid.addEventListener(ev, rastenAn, { passive: true }));
-
     grid.addEventListener('scroll', () => {
       if (!mq.matches) return;
       anfordern();
       if (springtGerade) return;
-      /* Beim Einrasten zappelt die Position um ein Pixel hin und her.
-         Solche Mini-Bewegungen zaehlen als Ruhe - sonst wuerde der
-         Zeitgeber staendig neu starten und nie ablaufen, und der
-         Wechsel von der Kopie zur echten Karte bliebe aus. */
-      const jetzt = grid.scrollLeft;
-      if (Math.abs(jetzt - letzteScrollPos) < 2) return;
-      letzteScrollPos = jetzt;
-      clearTimeout(ruheTimer);
-      ruheTimer = setTimeout(springeWennKlon, 180);
+      endlosHalten();
     }, { passive: true });
     window.addEventListener('resize', toggle);
     mq.addEventListener('change', toggle);
