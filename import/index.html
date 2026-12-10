@@ -1843,9 +1843,61 @@
       cursor: pointer; transition: border-color 0.18s, color 0.18s;
     }
     .cookie-btn-nein:hover { border-color: var(--soft); color: var(--text); }
+    /* Der Kopf mit Sinnbild und Frage erscheint nur auf dem Handy — dort
+       fuellt der Hinweis das ganze Bild und braucht etwas, das ihn traegt.
+       Auf groesseren Bildschirmen bleibt es der schmale Streifen unten. */
+    .cookie-kopf { display: none; }
+
     @media (max-width: 600px) {
-      #cookie-banner { flex-direction: column; align-items: stretch; gap: 1rem; }
       .cookie-buttons button { flex: 1; }
+      #cookie-banner { flex-direction: column; align-items: stretch; gap: 1rem; }
+    }
+
+    /* ── HANDY: der Hinweis nimmt das ganze Bild ein ──
+       Auf dem Handy ist ein Streifen am unteren Rand schnell uebersehen und
+       mit dem Daumen beim Scrollen weggewischt. Deshalb hier ein Blatt ueber
+       fast das ganze Display und ein deutlich dunklerer Hintergrund: die
+       Frage wird beantwortet, bevor es weitergeht.
+       Die Mindesthoehe ist Absicht — auf einem quer gehaltenen Handy waere
+       fuer ein ganzes Blatt kein Platz, dort bleibt der Streifen unten. */
+    @media (max-width: 600px) and (min-height: 560px) {
+      #cookie-overlay {
+        background: rgba(12, 15, 13, 0.88);
+        -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+      }
+      #cookie-banner {
+        inset: 0.9rem; left: 0.9rem; right: 0.9rem; top: 0.9rem; bottom: 0.9rem;
+        max-width: none; border-radius: 22px;
+        padding: 2rem 1.4rem 1.4rem;
+        justify-content: flex-start; gap: 1.25rem;
+        overflow-y: auto;   /* Notausgang bei sehr grosser Schrift */
+        box-shadow: 0 24px 70px rgba(0,0,0,0.4);
+      }
+      /* margin-top: auto an Kopf UND Knopfreihe verteilt den freien Platz
+         gleichmaessig: der Text steht mittig im Blatt, die Knoepfe bleiben
+         unten am Rand, wo der Daumen sie erreicht. */
+      .cookie-kopf {
+        display: flex; flex-direction: column; align-items: center;
+        text-align: center; gap: 1rem; margin-top: auto;
+      }
+      .cookie-sinnbild {
+        width: 74px; height: 74px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        background: rgba(141, 162, 144, 0.16); color: var(--text-gruen);
+        box-shadow: 0 0 0 1px rgba(141, 162, 144, 0.3);
+      }
+      .cookie-sinnbild svg { width: 34px; height: 34px; }
+      .cookie-titel {
+        font-family: 'Fraunces', serif; font-weight: 500;
+        font-size: 1.45rem; line-height: 1.25; color: var(--text);
+      }
+      .cookie-text { text-align: center; font-size: 0.92rem; line-height: 1.7; }
+      /* Die Knoepfe sitzen am unteren Blattrand, egal wie lang der Text ist */
+      .cookie-buttons { flex-direction: column; margin-top: auto; gap: 0.7rem; }
+      .cookie-buttons button { padding: 0.95rem 1.4rem; font-size: 0.95rem; border-radius: 10px; }
+      /* Ablehnen muss genauso leicht zu treffen und zu lesen sein wie
+         Akzeptieren — sonst ist die Einwilligung keine freie Entscheidung. */
+      .cookie-btn-nein { color: var(--text); border-color: var(--soft); border-width: 2px; }
     }
 
     /* Impressum-Teil im kombinierten Rechtliches-Bereich */
@@ -3226,6 +3278,14 @@
   <!-- Der zweite Link ist Pflicht, kein Beiwerk: solange der Schleier liegt,
        ist das Impressum sonst nicht erreichbar — und § 5 DDG verlangt, dass es
        staendig verfuegbar ist. Bitte nicht entfernen. -->
+  <div class="cookie-kopf">
+    <span class="cookie-sinnbild" aria-hidden="true">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+        <path d="M4 20V13"/><path d="M10 20V7"/><path d="M16 20v-5"/><path d="M22 20V4"/>
+      </svg>
+    </span>
+    <strong class="cookie-titel">Dürfen wir mitzählen?</strong>
+  </div>
   <p class="cookie-text">Wir möchten anonyme Statistiken mit Google Analytics erheben, um die Website zu verbessern, nur mit Ihrer Zustimmung. Details in der <a href="#datenschutz" onclick="openDsgvoModal(); return false;">Datenschutzerklärung</a> und im <a href="#impressum-teil" onclick="rechtlichesAnsehen(); return false;">Impressum</a>.</p>
   <div class="cookie-buttons">
     <button class="cookie-btn-nein" onclick="cookieEntscheidung('nein')">Ablehnen</button>
