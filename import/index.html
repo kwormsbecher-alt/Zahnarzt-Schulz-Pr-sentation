@@ -531,6 +531,14 @@
       flex-shrink: 0;
     }
     .hero-trust-check svg { display: block; }
+    /* Vier Sterne statt des runden Hakens. Sie laufen breiter als die
+       Haken-Kreise darunter — das ist gewollt, die Bewertung darf
+       herausstechen. */
+    .hero-sterne {
+      display: inline-flex; align-items: center; gap: 2px;
+      color: #D9A520; flex-shrink: 0;
+    }
+    .hero-sterne svg { display: block; width: 17px; height: 17px; }
     a.hero-trust-item { text-decoration: none; transition: color 0.15s; }
     a.hero-trust-item:hover { color: var(--text-gruen); text-decoration: underline; text-underline-offset: 3px; }
     /* Portraet als Brustbild: gezeigt werden die oberen 68 % des Fotos,
@@ -1588,6 +1596,21 @@
     }
 
     /* ── COOKIE-BANNER ── */
+    /* Der Banner faehrt von unten herein und legt einen abgedunkelten
+       Schleier ueber die Seite, damit die Entscheidung bewusst faellt.
+       EBENEN: Schleier 245 — ueber Navigation (200) und den runden Knoepfen
+       (240), aber UNTER den Rechtstexten (300). Das ist Absicht: Impressum
+       und Datenschutzerklaerung muessen auch vor der Cookie-Entscheidung
+       erreichbar und anklickbar bleiben. Diese Reihenfolge bitte so lassen. */
+    #cookie-overlay {
+      position: fixed; inset: 0; z-index: 245;
+      display: none; background: rgba(32, 38, 35, 0.52);
+      opacity: 0; transition: opacity 0.55s ease;
+      -webkit-backdrop-filter: blur(1.5px); backdrop-filter: blur(1.5px);
+    }
+    #cookie-overlay.sichtbar { display: block; }
+    #cookie-overlay.open { opacity: 1; }
+
     #cookie-banner {
       position: fixed; left: 1rem; right: 1rem; bottom: 1rem; z-index: 250;
       display: none; justify-content: space-between; align-items: center; gap: 1.5rem;
@@ -1595,11 +1618,18 @@
       background: var(--white); border: 1px solid var(--border);
       border-radius: 14px; padding: 1.25rem 1.5rem;
       box-shadow: 0 16px 50px rgba(46,51,48,0.18);
-      transform: translateY(20px); opacity: 0;
-      transition: transform 0.35s ease, opacity 0.35s;
+      /* faehrt komplett von ausserhalb des Bildschirms herein */
+      transform: translateY(calc(100% + 1.5rem)); opacity: 0;
+      transition: transform 0.65s cubic-bezier(0.22, 0.68, 0.3, 1), opacity 0.5s ease;
     }
     #cookie-banner.sichtbar { display: flex; }
     #cookie-banner.open { transform: translateY(0); opacity: 1; }
+    /* Solange die Frage offen ist, wird die Seite dahinter nicht gescrollt. */
+    body.cookie-offen { overflow: hidden; }
+    @media (prefers-reduced-motion: reduce) {
+      #cookie-banner { transition: opacity 0.3s ease; transform: none; }
+      #cookie-overlay { transition: opacity 0.3s ease; }
+    }
     .cookie-text { font-size: 0.84rem; color: var(--mid); line-height: 1.6; font-weight: 300; }
     .cookie-text a { color: var(--text-gruen); text-decoration: underline; text-underline-offset: 2px; }
     .cookie-buttons { display: flex; gap: 0.6rem; flex-shrink: 0; }
@@ -1959,7 +1989,14 @@
         </a>
       </div>
       <div class="hero-trust a-auf a-takt-5">
-        <a class="hero-trust-item" href="https://maps.app.goo.gl/a6EErPNJfFF2p9xK6" target="_blank" rel="noopener"><span class="hero-trust-check"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>4,7 bei Google</a>
+        <!-- BEWERTUNG: bewusst OHNE Zahl. Eine feste Note wie "4,7" veraltet
+             still und muesste bei jeder neuen Bewertung nachgezogen werden —
+             und wenn die echte Note darunter faellt, ist es irrefuehrende
+             Werbung. Vier gefuellte Sterne und "gut bewertet" decken den
+             ganzen Bereich von 4,0 bis 5,0 ab. Die echte, taggenaue Note
+             steht hinter dem Link bei Google. Bitte hier keine Zahl
+             eintragen. -->
+        <a class="hero-trust-item" href="https://maps.app.goo.gl/a6EErPNJfFF2p9xK6" target="_blank" rel="noopener" aria-label="Gut bewertet bei Google — alle Bewertungen ansehen"><span class="hero-sterne" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg></span>Gut bewertet bei Google</a>
         <span class="hero-trust-item"><span class="hero-trust-check"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Kassen- &amp; Privatpatienten</span>
         <span class="hero-trust-item"><span class="hero-trust-check"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Für Angstpatienten geeignet</span>
       </div>
@@ -2468,15 +2505,44 @@
       <div class="form-card-v4" id="bewerbungsformular">
         <h3>Jetzt bewerben</h3>
         <p>Füllen Sie das Formular aus. Wir melden uns schnellstmöglich bei Ihnen.</p>
+        <!-- ════════════════════════════════════════════════════════════
+             WICHTIG — warum das ein echtes <form> mit normalem POST ist:
+
+             Frueher wurde das Formular per JavaScript an
+             formsubmit.co/AJAX/... geschickt. Das funktionierte fuer die
+             Textfelder, aber der DATEIANHANG kam nie an: der Bewerber sah
+             "erfolgreich", in der Praxis lag eine Mail ohne Lebenslauf.
+             Anhaenge unterstuetzt FormSubmit nur ueber den normalen
+             Formular-POST mit enctype="multipart/form-data".
+
+             Deshalb: kein fetch mehr, sondern ein richtiges Formular.
+             Nach dem Absenden leitet FormSubmit auf _next weiter, also auf
+             danke.html. DIESE DATEI MUSS AUF DEM SERVER LIEGEN, sonst
+             landet der Bewerber auf einer Fehlerseite.
+
+             Jedes Feld braucht ein name="..." — ohne name wird es nicht
+             mitgeschickt. Die id bleibt fuer die Pruefung im JavaScript.
+             ════════════════════════════════════════════════════════════ -->
+        <form id="f-form" method="POST" enctype="multipart/form-data" novalidate>
+        <!-- Betreff, Aufbau der Mail, Captcha aus, Ziel nach dem Absenden.
+             _next wird beim Laden per JavaScript auf die richtige Adresse
+             gesetzt, damit es auch beim Testen auf einer anderen Domain passt. -->
+        <input type="hidden" name="_subject" id="f-subject" value="Neue Bewerbung über die Website">
+        <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_captcha" value="false">
+        <input type="hidden" name="_next" id="f-next" value="">
+        <!-- Honigtopf gegen Spam-Roboter: Menschen sehen dieses Feld nicht.
+             Fuellt es jemand aus, verwirft FormSubmit die Sendung. -->
+        <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
         <div class="form-row-v4">
-          <div class="form-group"><label>Vorname *</label><input type="text" placeholder="Max" id="f-vorname" /></div>
-          <div class="form-group"><label>Nachname *</label><input type="text" placeholder="Mustermann" id="f-nachname" /></div>
+          <div class="form-group"><label>Vorname *</label><input type="text" placeholder="Max" id="f-vorname" name="Vorname" /></div>
+          <div class="form-group"><label>Nachname *</label><input type="text" placeholder="Mustermann" id="f-nachname" name="Nachname" /></div>
         </div>
-        <div class="form-group"><label>E-Mail-Adresse *</label><input type="email" placeholder="max@beispiel.de" id="f-email" /></div>
-        <div class="form-group"><label>Telefonnummer</label><input type="tel" placeholder="+49 7231 ..." id="f-tel" /></div>
+        <div class="form-group"><label>E-Mail-Adresse *</label><input type="email" placeholder="max@beispiel.de" id="f-email" name="E-Mail" /></div>
+        <div class="form-group"><label>Telefonnummer</label><input type="tel" placeholder="+49 7231 ..." id="f-tel" name="Telefon" /></div>
         <div class="form-group">
           <label>Stelle *</label>
-          <select id="f-stelle">
+          <select id="f-stelle" name="Stelle">
             <option value="">Bitte wählen...</option>
             <option>Zahnmedizinische Fachangestellte (m/w/d)</option>
             <option>Assistenz für den Zahnarzt (m/w/d)</option>
@@ -2485,10 +2551,10 @@
             <option>Initiativbewerbung</option>
           </select>
         </div>
-        <div class="form-group"><label>Anschreiben / Nachricht</label><textarea placeholder="Erzählen Sie uns kurz etwas über sich..." id="f-msg"></textarea></div>
+        <div class="form-group"><label>Anschreiben / Nachricht</label><textarea placeholder="Erzählen Sie uns kurz etwas über sich..." id="f-msg" name="Nachricht"></textarea></div>
         <div class="form-group">
           <div class="file-upload-v4" onclick="document.getElementById('f-file').click()">
-            <input type="file" id="f-file" accept=".pdf,.doc,.docx" />
+            <input type="file" id="f-file" name="Lebenslauf" accept=".pdf,.doc,.docx" />
             <span class="upload-icon">&#128196;</span>
             <p>Lebenslauf &amp; Zeugnisse hochladen &middot; PDF, DOC bis 10 MB</p>
           </div>
@@ -2501,10 +2567,13 @@
           <div class="dsgvo-hint" id="f-dsgvo-hint">Die Datenschutzerklärung muss bestätigt sein.</div>
           <div class="form-fields-hint" id="f-fields-hint">Manche Angaben sind falsch oder nicht ausgefüllt.</div>
         </div>
-        <button class="form-submit-v4" id="f-submit" onclick="submitForm()">Bewerbung absenden &rarr;</button>
+        <button class="form-submit-v4" id="f-submit" type="submit">Bewerbung absenden &rarr;</button>
+        </form>
         <p class="form-or-v4">oder direkt per E-Mail</p>
         <a class="btn-mail-v4" href="mailto:bewerbung@zahnarztpraxis-schulz.de?subject=Bewerbung">Per E-Mail bewerben</a>
-        <div class="success-msg" id="success-msg">Vielen Dank! Wir haben Ihre Bewerbung erhalten und melden uns bald.</div>
+        <!-- Keine Erfolgsmeldung mehr an dieser Stelle: nach dem Absenden
+             landet der Bewerber auf danke.html. Die Fehlermeldung bleibt,
+             sie zeigt an, wenn die hochgeladene Datei zu gross ist. -->
         <div class="success-msg error-msg" id="error-msg">Das hat leider nicht geklappt. Bitte versuchen Sie es erneut oder nutzen Sie den Button &bdquo;Per E-Mail bewerben&ldquo;.</div>
       </div>
     </div>
@@ -2778,8 +2847,12 @@
 </div>
 
 <!-- ════ COOKIE-BANNER ════ -->
-<div id="cookie-banner" role="dialog" aria-label="Cookie-Hinweis">
-  <p class="cookie-text">Wir möchten anonyme Statistiken mit Google Analytics erheben, um die Website zu verbessern, nur mit Ihrer Zustimmung. Details in der <a href="#datenschutz" onclick="openDsgvoModal(); return false;">Datenschutzerklärung</a>.</p>
+<div id="cookie-overlay"></div>
+<div id="cookie-banner" role="dialog" aria-modal="true" aria-label="Cookie-Hinweis">
+  <!-- Der zweite Link ist Pflicht, kein Beiwerk: solange der Schleier liegt,
+       ist das Impressum sonst nicht erreichbar — und § 5 DDG verlangt, dass es
+       staendig verfuegbar ist. Bitte nicht entfernen. -->
+  <p class="cookie-text">Wir möchten anonyme Statistiken mit Google Analytics erheben, um die Website zu verbessern, nur mit Ihrer Zustimmung. Details in der <a href="#datenschutz" onclick="openDsgvoModal(); return false;">Datenschutzerklärung</a> und im <a href="#impressum-teil" onclick="rechtlichesAnsehen(); return false;">Impressum</a>.</p>
   <div class="cookie-buttons">
     <button class="cookie-btn-nein" onclick="cookieEntscheidung('nein')">Ablehnen</button>
     <button class="cookie-btn-ja" onclick="cookieEntscheidung('ja')">Akzeptieren</button>
@@ -2921,8 +2994,6 @@
     setTimeout(() => {
       const f = document.getElementById('f-stelle');
       if (f) f.value = stelle;
-      const s = document.getElementById('success-msg');
-      if (s) s.style.display = 'none';
       const err = document.getElementById('error-msg');
       if (err) err.style.display = 'none';
     }, 150);
@@ -3123,23 +3194,64 @@
 
   function zeigeCookieBanner() {
     const b = document.getElementById('cookie-banner');
+    const o = document.getElementById('cookie-overlay');
+    /* Beim Sperren des Scrollens verschwindet am Rechner die Scrollleiste.
+       Ohne Ausgleich wuerde die Seite dabei sichtbar zur Seite springen. */
+    const luecke = window.innerWidth - document.documentElement.clientWidth;
+    if (luecke > 0) document.body.style.paddingRight = luecke + 'px';
+    o.classList.add('sichtbar');
     b.classList.add('sichtbar');
     document.body.classList.add('cookie-offen');
-    requestAnimationFrame(() => requestAnimationFrame(() => b.classList.add('open')));
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      o.classList.add('open');
+      b.classList.add('open');
+    }));
   }
+  /* Impressum ansehen, ohne sich zu entscheiden. Schleier und Banner gehen
+     weg, es wird NICHTS gespeichert — beim naechsten Aufruf fragt der Banner
+     wieder, und ueber "Cookie-Einstellungen" im Seitenfuss kommt er sofort
+     zurueck. Analytics laedt bis dahin ohnehin nicht. */
+  function rechtlichesAnsehen() {
+    const b = document.getElementById('cookie-banner');
+    const o = document.getElementById('cookie-overlay');
+    b.classList.remove('open');
+    o.classList.remove('open');
+    document.body.classList.remove('cookie-offen');
+    document.body.style.paddingRight = '';
+    setTimeout(() => {
+      b.classList.remove('sichtbar');
+      o.classList.remove('sichtbar');
+      const ziel = document.getElementById('impressum-teil');
+      if (ziel) ziel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 400);
+  }
+
   function cookieEntscheidung(wahl) {
     try { localStorage.setItem('schulz-cookie-consent', wahl); } catch (e) {}
     const b = document.getElementById('cookie-banner');
+    const o = document.getElementById('cookie-overlay');
     b.classList.remove('open');
+    o.classList.remove('open');
     document.body.classList.remove('cookie-offen');
-    setTimeout(() => b.classList.remove('sichtbar'), 350);
+    document.body.style.paddingRight = '';
+    setTimeout(() => {
+      b.classList.remove('sichtbar');
+      o.classList.remove('sichtbar');
+    }, 650);
     if (wahl === 'ja') loadGoogleAnalytics();
   }
   (function () {
     let consent = null;
     try { consent = localStorage.getItem('schulz-cookie-consent'); } catch (e) {}
-    if (consent === 'ja') loadGoogleAnalytics();
-    else if (consent === null) setTimeout(zeigeCookieBanner, 800);
+    if (consent === 'ja') { loadGoogleAnalytics(); return; }
+    if (consent !== null) return;
+    /* Erst wenn die Seite wirklich steht (Bilder inklusive), dann noch eine
+       kurze Pause — der Besucher soll zuerst die Praxis sehen, nicht den
+       Hinweis. Wert in Millisekunden; 2200 = gut zwei Sekunden. */
+    const WARTEN_MS = 2200;
+    const anzeigen = () => setTimeout(zeigeCookieBanner, WARTEN_MS);
+    if (document.readyState === 'complete') anzeigen();
+    else window.addEventListener('load', anzeigen, { once: true });
   })();
 
   /* ── FORMS ── */
@@ -3148,86 +3260,69 @@
      einfach 'info@zahnarztpraxis-schulz.de' eintragen. */
   const BEWERBUNG_MAIL = 'bewerbung@zahnarztpraxis-schulz.de';
 
-  async function submitForm() {
-    const required = ['f-vorname','f-nachname','f-email','f-stelle'];
-    let ok = true;
-    required.forEach(id => {
-      const el = document.getElementById(id);
-      if (!el.value.trim()) { el.style.borderColor = '#b84c2a'; ok = false; }
-      else el.style.borderColor = '';
-    });
-    /* E-Mail zusaetzlich auf gueltiges Format pruefen */
-    const emailEl = document.getElementById('f-email');
-    if (emailEl.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailEl.value.trim())) {
-      emailEl.style.borderColor = '#b84c2a'; ok = false;
-    }
-    document.getElementById('f-fields-hint').style.display = ok ? 'none' : 'block';
-    const dsgvoOk = checkDsgvo('f');
-    if (!ok || !dsgvoOk) return;
+  /* Das Bewerbungsformular wird NICHT per JavaScript verschickt, sondern
+     ganz normal vom Browser abgesendet — nur so kommt der Dateianhang an
+     (siehe Kommentar beim <form> weiter oben). JavaScript prueft hier nur
+     vorher, ob alles ausgefuellt ist, und bricht bei Fehlern ab. */
+  (function () {
+    const form = document.getElementById('f-form');
+    if (!form) return;
 
-    const successMsg = document.getElementById('success-msg');
-    const errorMsg = document.getElementById('error-msg');
-    successMsg.style.display = 'none';
-    errorMsg.style.display = 'none';
+    /* Empfaenger und Ziel nach dem Absenden erst hier setzen, damit die
+       Adresse an einer Stelle steht (BEWERBUNG_MAIL) und die Danke-Seite
+       auch beim Testen auf einer anderen Domain stimmt. */
+    form.action = 'https://formsubmit.co/' + BEWERBUNG_MAIL;
+    const naechste = new URL('danke.html', window.location.href).href;
+    document.getElementById('f-next').value = naechste;
 
-    const stelle = document.getElementById('f-stelle').value;
-    const data = new FormData();
-    data.append('Vorname', document.getElementById('f-vorname').value.trim());
-    data.append('Nachname', document.getElementById('f-nachname').value.trim());
-    data.append('E-Mail', document.getElementById('f-email').value.trim());
-    data.append('Telefon', document.getElementById('f-tel').value.trim());
-    data.append('Stelle', stelle);
-    data.append('Nachricht', document.getElementById('f-msg').value.trim());
-    data.append('_replyto', document.getElementById('f-email').value.trim());
-    data.append('_subject', 'Neue Bewerbung über die Website: ' + stelle);
-    data.append('_template', 'table');
-    data.append('_captcha', 'false');
-    const file = document.getElementById('f-file').files[0];
-    if (file) data.append('Lebenslauf', file);
+    form.addEventListener('submit', function (ereignis) {
+      const errorMsg = document.getElementById('error-msg');
+      errorMsg.style.display = 'none';
 
-    /* Datei zu gross: lieber hier abfangen als den Upload ins Leere
-       laufen lassen. FormSubmit nimmt grosse Anhaenge an, bricht sie
-       aber spaeter ab -- der Bewerber sieht dann nur einen Fehler. */
-    if (file && file.size > 10 * 1024 * 1024) {
-      errorMsg.innerHTML = 'Die Datei ist zu gross (max. 10 MB). Bitte verkleinern Sie sie oder schicken Sie die Unterlagen per E-Mail an <strong>' + BEWERBUNG_MAIL + '</strong>.';
-      errorMsg.style.display = 'block';
-      return;
-    }
-
-    const btn = document.getElementById('f-submit');
-    btn.disabled = true;
-    btn.textContent = file ? 'Datei wird hochgeladen …' : 'Wird gesendet …';
-
-    /* Ohne Zeitgrenze haengt fetch, bis der Browser von sich aus
-       aufgibt -- das kann Minuten dauern, und der Bewerber sieht die
-       ganze Zeit nur einen deaktivierten Knopf. Nach 45 Sekunden
-       brechen wir selbst ab und sagen, was zu tun ist. Mit Anhang
-       geben wir mehr Zeit, weil der Upload mitzaehlt. */
-    const stopp = new AbortController();
-    const frist = setTimeout(() => stopp.abort(), file ? 90000 : 45000);
-    try {
-      const res = await fetch('https://formsubmit.co/ajax/' + BEWERBUNG_MAIL, {
-        method: 'POST',
-        headers: { 'Accept': 'application/json' },
-        body: data,
-        signal: stopp.signal
+      const pflicht = ['f-vorname', 'f-nachname', 'f-email', 'f-stelle'];
+      let ok = true;
+      pflicht.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el.value.trim()) { el.style.borderColor = '#b84c2a'; ok = false; }
+        else el.style.borderColor = '';
       });
-      if (!res.ok) throw new Error('Senden fehlgeschlagen (' + res.status + ')');
-      successMsg.style.display = 'block';
-      ['f-vorname','f-nachname','f-email','f-tel','f-stelle','f-msg','f-file'].forEach(id => document.getElementById(id).value = '');
-      document.querySelector('.file-upload-v4 p').innerHTML = 'Lebenslauf &amp; Zeugnisse hochladen &middot; PDF, DOC bis 10 MB';
-      document.getElementById('f-dsgvo').checked = false;
-    } catch (e) {
-      errorMsg.innerHTML = (e.name === 'AbortError')
-        ? 'Das Absenden dauert ungewöhnlich lange. Bitte schicken Sie uns Ihre Bewerbung per E-Mail an <strong>' + BEWERBUNG_MAIL + '</strong> oder rufen Sie uns an: <strong>07231 21641</strong>.'
-        : 'Das hat leider nicht geklappt. Bitte versuchen Sie es erneut oder schicken Sie Ihre Bewerbung per E-Mail an <strong>' + BEWERBUNG_MAIL + '</strong>.';
-      errorMsg.style.display = 'block';
-    } finally {
-      clearTimeout(frist);
-      btn.disabled = false;
-      btn.innerHTML = 'Bewerbung absenden &rarr;';
-    }
-  }
+
+      const emailEl = document.getElementById('f-email');
+      if (emailEl.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailEl.value.trim())) {
+        emailEl.style.borderColor = '#b84c2a'; ok = false;
+      }
+      document.getElementById('f-fields-hint').style.display = ok ? 'none' : 'block';
+      const dsgvoOk = checkDsgvo('f');
+
+      /* Datei zu gross: FormSubmit nimmt den Upload an, bricht ihn aber
+         spaeter ab — der Bewerber saehe nur eine Fehlerseite. Deshalb
+         hier abfangen. Grenze: 10 MB ueber alle Anhaenge zusammen. */
+      const datei = document.getElementById('f-file').files[0];
+      if (datei && datei.size > 10 * 1024 * 1024) {
+        errorMsg.innerHTML = 'Die Datei ist zu groß (höchstens 10&nbsp;MB). Bitte verkleinern Sie sie oder schicken Sie Ihre Unterlagen per E-Mail an <strong>' + BEWERBUNG_MAIL + '</strong>.';
+        errorMsg.style.display = 'block';
+        ok = false;
+      }
+
+      if (!ok || !dsgvoOk) {
+        ereignis.preventDefault();
+        const erstesFeld = document.querySelector('#f-form [style*="b84c2a"]');
+        if (erstesFeld) erstesFeld.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      /* Alles in Ordnung: der Browser schickt ab und verlaesst die Seite.
+         Der Knopf wird gesperrt, damit niemand zweimal klickt. */
+      /* Betreff mit der gewaehlten Stelle, damit die Praxis in der
+         Mailuebersicht sofort sieht, worum es geht. */
+      document.getElementById('f-subject').value =
+        'Neue Bewerbung über die Website: ' + document.getElementById('f-stelle').value;
+
+      const btn = document.getElementById('f-submit');
+      btn.disabled = true;
+      btn.textContent = datei ? 'Datei wird hochgeladen …' : 'Wird gesendet …';
+    });
+  })();
 
   /* submitTerminForm() ist zusammen mit dem Terminformular deaktiviert
      und steht im Block "TERMINFORMULAR (DEAKTIVIERT)" weiter oben. */

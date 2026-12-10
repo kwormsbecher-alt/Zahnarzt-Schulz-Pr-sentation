@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bewerbung eingegangen &middot; Zahnarztpraxis Michael Schulz</title>
+<meta name="description" content="Ihre Bewerbung bei der Zahnarztpraxis Michael Schulz in Pforzheim ist bei uns eingegangen.">
+<!-- Diese Seite soll nicht in der Google-Suche auftauchen: sie ergibt
+     nur Sinn direkt nach dem Absenden des Bewerbungsformulars. -->
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="favicon/favicon.ico" sizes="any">
+<link rel="icon" href="favicon/favicon.svg" type="image/svg+xml">
+<style>
+  /* Schriften aus dem Hauptordner — dieselben Dateien wie index.html,
+     damit nichts doppelt geladen und nichts von fremden Servern geholt wird. */
+  @font-face {
+    font-family: 'Fraunces'; font-style: normal; font-weight: 300 700;
+    font-display: swap; src: url(fonts/fraunces-normal-var-latin-63f1654d.woff2) format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+  @font-face {
+    font-family: 'Fraunces'; font-style: normal; font-weight: 300 700;
+    font-display: swap; src: url(fonts/fraunces-normal-var-latin-ext-1fba8b40.woff2) format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  }
+  @font-face {
+    font-family: 'Inter'; font-style: normal; font-weight: 300 700;
+    font-display: swap; src: url(fonts/inter-normal-var-latin-1ab1ad55.woff2) format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+  @font-face {
+    font-family: 'Inter'; font-style: normal; font-weight: 300 700;
+    font-display: swap; src: url(fonts/inter-normal-var-latin-ext-749a3084.woff2) format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  }
+
+  :root {
+    --bg: #FAFAF8; --white: #FFFFFF; --text: #2E3330; --mid: #5A6A6A;
+    --petrol: #8DA290; --petrol2: #6B7F68; --petrol-bg: #E8F0EC;
+    --text-leise: #606B67; --text-gruen: #5B6D59;
+    --border: rgba(46,51,48,0.09);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg); color: var(--text);
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 2rem 1.25rem; line-height: 1.6;
+  }
+  .karte {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 18px; padding: 3rem 2.5rem;
+    max-width: 560px; width: 100%; text-align: center;
+    box-shadow: 0 18px 60px rgba(46,51,48,0.07);
+  }
+  .haken {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: var(--petrol-bg); color: var(--petrol2);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1.75rem;
+  }
+  .eyebrow {
+    font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--text-leise); font-weight: 500; margin-bottom: 0.75rem;
+  }
+  h1 {
+    font-family: 'Fraunces', Georgia, serif; font-weight: 400;
+    font-size: clamp(1.7rem, 5vw, 2.2rem); line-height: 1.25;
+    margin-bottom: 1.1rem;
+  }
+  h1 em { font-style: italic; color: var(--text-gruen); }
+  p { color: var(--mid); font-size: 0.97rem; font-weight: 300; }
+  p + p { margin-top: 0.9rem; }
+  .trenner { height: 1px; background: var(--border); margin: 2rem 0 1.75rem; }
+  .kontakt { font-size: 0.88rem; color: var(--text-leise); }
+  .kontakt a { color: var(--text-gruen); text-decoration: none; font-weight: 500; }
+  .kontakt a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .zurueck {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    margin-top: 2rem; padding: 0.8rem 1.7rem;
+    background: var(--petrol2); color: white; text-decoration: none;
+    border-radius: 7px; font-size: 0.9rem; font-weight: 500;
+    transition: background 0.18s, transform 0.15s;
+  }
+  .zurueck:hover { background: var(--petrol); transform: translateY(-2px); }
+</style>
+</head>
+<body>
+  <main class="karte">
+    <div class="haken">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+
+    <p class="eyebrow">Zahnarztpraxis Michael Schulz</p>
+    <h1>Ihre Bewerbung ist <em>angekommen</em></h1>
+
+    <p>Vielen Dank für Ihr Interesse an unserem Team. Wir haben Ihre Unterlagen erhalten und schauen sie uns in Ruhe an.</p>
+    <p>In der Regel melden wir uns innerhalb von zwei Wochen bei Ihnen. Sollte es einmal länger dauern, liegt das nicht an Ihrer Bewerbung, sondern am Praxisalltag &mdash; rufen Sie dann gerne einfach an.</p>
+
+    <div class="trenner"></div>
+
+    <p class="kontakt">
+      Fragen zu Ihrer Bewerbung?<br>
+      <a href="tel:+49723121641">07231&nbsp;21641</a> &nbsp;&middot;&nbsp;
+      <a href="mailto:bewerbung@zahnarztpraxis-schulz.de">bewerbung@zahnarztpraxis-schulz.de</a>
+    </p>
+
+    <a class="zurueck" href="index.html">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      Zurück zur Startseite
+    </a>
+  </main>
+</body>
+</html>
