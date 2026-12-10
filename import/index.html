@@ -858,14 +858,15 @@
       opacity: 0; transform: scale(1.35);
     }
 
-    /* "Google" ist zuerst auf Breite null zusammengeschoben und faehrt
-       dann heraus, sobald das Logo verschwindet. overflow: clip statt
-       hidden, damit die Schrift nicht an den Unterlaengen beschnitten
-       wird. */
-    .stolz-g {
+    /* Der Satz baut sich in Stufen auf: erst "Gut bewertet", dann
+       "bei", dann das Logo, dann "Google". Beide Teile sind dafuer auf
+       Breite null zusammengeschoben und fahren nacheinander heraus.
+       overflow-x: clip statt hidden, damit die Schrift nicht an ihren
+       Unterlaengen beschnitten wird. */
+    .stolz-b, .stolz-g {
       display: inline-block; vertical-align: bottom;
       overflow-x: clip; white-space: nowrap;
-      transition: width 0.55s cubic-bezier(0.3, 0.9, 0.3, 1);
+      transition: width 0.5s cubic-bezier(0.3, 0.9, 0.3, 1);
     }
     .stolz-sterne {
       display: flex; justify-content: center; gap: 0.4rem;
@@ -3804,6 +3805,7 @@
 
     const SPIEL_MS   = 2600;   // wie lange die Schriften wechseln
     const TAKT_MS    = 130;    // Abstand zwischen zwei Schriften
+    const BEI_MS     = 520;    // Pause zwischen "bei" und dem Logo
     const LOGO_MS    = 950;    // wie lange das Logo allein stehen bleibt
     const FARBEN_MS  = 900;    // wie lange Google bunt bleibt
 
@@ -3826,6 +3828,7 @@
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     let gelaufen = false;
+    const masse = {};
 
     function spielen() {
       if (gelaufen) return;
@@ -3837,6 +3840,22 @@
          mitten im Wort um. */
       a.style.minWidth = a.offsetWidth + 'px';
       satz.classList.add('spielt');
+
+      /* Breiten messen, SOLANGE noch alles sichtbar ist — danach sind
+         die Teile zusammengeschoben und nicht mehr messbar. */
+      masse.voll   = b.offsetWidth;          // "bei Google"
+      masse.google = g.offsetWidth;          // nur "Google"
+      masse.bei    = masse.voll - masse.google;
+
+      /* Zum Start steht nur "Gut bewertet" da. */
+      b.style.transition = 'none';
+      g.style.transition = 'none';
+      b.style.width = '0px';
+      g.style.width = '0px';
+      requestAnimationFrame(() => {
+        b.style.transition = '';
+        g.style.transition = '';
+      });
 
       let i = 0;
       const uhr = setInterval(() => {
@@ -3854,10 +3873,9 @@
         a.style.minWidth = '';
         satz.classList.remove('spielt');
 
-        /* "Google" in einzelne Buchstaben zerlegen, damit jeder gleich
-           seine eigene Farbe bekommen kann. */
+        /* "Google" in Buchstaben zerlegen, damit jeder seine eigene
+           Farbe bekommen kann. */
         const wort = g.textContent;
-        const breite = g.offsetWidth;
         g.textContent = '';
         const buchstaben = [...wort].map(zeichen => {
           const span = document.createElement('span');
@@ -3867,43 +3885,53 @@
           return span;
         });
 
+        /* Stufe 1: "bei" faehrt heraus. */
+        b.style.width = masse.bei + 'px';
+
         const logo = document.getElementById('stolz-logo');
-        if (!logo) return faerben();
+        if (!logo) {
+          b.style.width = masse.voll + 'px';
+          g.style.width = masse.google + 'px';
+          return faerben();
+        }
 
-        /* Das Wort auf Breite null zusammenschieben — an seiner Stelle
-           steht gleich nur das Logo. */
-        g.style.width = '0px';
+        /* Stufe 2: das Logo ploppt direkt hinter "bei" auf. Platz dafuer
+           macht der Satz, indem er sich um die Logobreite weitet. */
+        setTimeout(() => {
+          const hoehe = parseFloat(getComputedStyle(satz).fontSize) * 0.92;
+          b.style.width = (masse.bei + hoehe) + 'px';
 
-        /* Logo genau dort platzieren, wo das Wort beginnt. Gemessen
-           wird nach dem Zusammenschieben, damit die Stelle stimmt. */
-        requestAnimationFrame(() => {
-          const kasten  = satz.parentElement.getBoundingClientRect();
-          const stelle  = g.getBoundingClientRect();
-          const hoehe   = parseFloat(getComputedStyle(satz).fontSize) * 0.92;
-          logo.style.width  = hoehe + 'px';
-          logo.style.height = hoehe + 'px';
-          logo.style.left   = (stelle.left - kasten.left) + 'px';
-          logo.style.top    = (stelle.bottom - kasten.top - hoehe * 1.02) + 'px';
-          logo.classList.add('kommt');
+          requestAnimationFrame(() => {
+            const kasten = satz.parentElement.getBoundingClientRect();
+            const stelle = g.getBoundingClientRect();
+            logo.style.width  = hoehe + 'px';
+            logo.style.height = hoehe + 'px';
+            logo.style.left   = (stelle.left - kasten.left) + 'px';
+            logo.style.top    = (stelle.bottom - kasten.top - hoehe * 1.02) + 'px';
+            logo.classList.add('kommt');
 
-          /* Logo steht einen Moment allein — dann verschwindet es, und
-             das Wort faehrt an seiner Stelle heraus. */
-          setTimeout(() => {
-            logo.classList.remove('kommt');
-            logo.classList.add('geht');
-            g.style.width = breite + 'px';
-            setTimeout(faerben, 180);
-            /* Feste Breite wieder loesen, sonst passt sie nicht mehr,
-               wenn jemand die Schriftgroesse aendert. */
-            setTimeout(() => { g.style.width = ''; }, 700);
-          }, LOGO_MS);
-        });
+            /* Stufe 3: Logo verschwindet, "Google" faehrt an seiner
+               Stelle heraus, die Farben laufen durch. */
+            setTimeout(() => {
+              logo.classList.remove('kommt');
+              logo.classList.add('geht');
+              b.style.width = masse.voll + 'px';
+              g.style.width = masse.google + 'px';
+              setTimeout(faerben, 200);
+              /* Feste Breiten wieder loesen, sonst stimmen sie nicht mehr,
+                 wenn jemand die Schriftgroesse aendert oder dreht. */
+              setTimeout(() => {
+                b.style.width = '';
+                g.style.width = '';
+              }, 700);
+            }, LOGO_MS);
+          });
+        }, BEI_MS);
 
         function faerben() {
           buchstaben.forEach((span, nr) => {
             setTimeout(() => { span.style.color = GOOGLE[nr % GOOGLE.length]; }, nr * 70);
           });
-          /* Danach wieder in die ruhige Hausfarbe. */
           setTimeout(() => {
             buchstaben.forEach(sp => { sp.style.color = ''; });
           }, buchstaben.length * 70 + FARBEN_MS);
