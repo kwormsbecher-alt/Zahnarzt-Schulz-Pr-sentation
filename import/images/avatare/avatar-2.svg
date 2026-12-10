@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-hidden="true">
+  <circle cx="50" cy="50" r="50" fill="#DCE7E4"/>
+  <g fill="#53706B">
+    <circle cx="38" cy="30" r="8"/><circle cx="50" cy="25" r="9"/><circle cx="62" cy="30" r="8"/><circle cx="33" cy="39" r="6"/><circle cx="67" cy="39" r="6"/>
+    <circle cx="50" cy="40" r="15"/>
+    <path d="M22 100c0-15.5 12.5-28 28-28s28 12.5 28 28z"/>
+    
+  </g>
+</svg>

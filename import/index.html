@@ -825,40 +825,76 @@
 
     /* ── PATIENTENSTIMMEN ── */
     #stimmen {}
-    .stimmen-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 2rem;
-      margin-top: 3.5rem;
+    /* ══ LAUFBAND MIT BEWERTUNGEN ══════════════════════════════════
+       Zwei Regeln, die nicht verhandelbar sind:
+       1. Beim Darueberfahren haelt der Lauf an — sonst jagt man Text
+          hinterher und kann nichts zu Ende lesen.
+       2. Wer im Betriebssystem "Bewegung reduzieren" eingeschaltet hat,
+          bekommt gar keinen Lauf, sondern eine Liste zum Wischen.
+          Dauerbewegung loest bei manchen Menschen Schwindel aus.
+       Das Tempo steckt in --band-dauer: groesser = langsamer. ══ */
+    .stimmen-band {
+      --band-dauer: 64s;
+      margin-top: 3.25rem;
+      overflow: hidden;
+      position: relative;
+      /* Die Karten laufen an den Raendern weich aus, statt hart
+         abgeschnitten zu werden. */
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+      mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
     }
+    .stimmen-spur {
+      display: flex; gap: 1.5rem; width: max-content;
+      animation: stimmen-lauf var(--band-dauer) linear infinite;
+    }
+    .stimmen-band:hover .stimmen-spur,
+    .stimmen-band:focus-within .stimmen-spur { animation-play-state: paused; }
+    @keyframes stimmen-lauf {
+      from { transform: translateX(0); }
+      /* -50 %, weil die Karten doppelt in der Spur liegen: nach der
+         Haelfte sieht das Bild genauso aus wie am Anfang. */
+      to   { transform: translateX(-50%); }
+    }
+
     .stimme-card {
       background: var(--white);
-      border-radius: 12px;
-      padding: 2.25rem;
+      border-radius: 14px;
+      padding: 1.6rem 1.75rem;
       border: 1px solid var(--border);
+      width: 332px; flex: 0 0 332px;
+      display: flex; flex-direction: column;
+      margin: 0;
     }
-    .stimme-quote-mark {
-      font-family: 'Fraunces', serif;
-      font-size: 3.5rem; line-height: 1;
-      color: var(--petrol); opacity: 0.25;
-      margin-bottom: 0.75rem;
+    .stimme-kopf { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.9rem; }
+    .stimme-bild { width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0; }
+    .stimme-wer { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+    .stimme-name {
+      font-size: 0.87rem; font-weight: 600; color: var(--text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
+    .stimme-wann { font-size: 0.74rem; color: var(--text-leise); margin-top: 1px; }
+    .stimme-g { flex-shrink: 0; opacity: 0.85; }
+    .stimme-sterne { display: flex; gap: 2px; color: #D9A520; margin-bottom: 0.7rem; }
+    .stimme-sterne svg { width: 14px; height: 14px; display: block; }
     .stimme-text {
-      font-size: 0.92rem; color: var(--text);
-      line-height: 1.8; font-weight: 300;
-      font-style: italic; margin-bottom: 1.75rem;
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 0.95rem; color: var(--text);
+      line-height: 1.7; font-weight: 300; font-style: italic;
+      margin: 0; flex: 1;
     }
-    .stimme-author {
-      display: flex; align-items: center; gap: 0.85rem;
-      padding-top: 1.25rem; border-top: 1px solid var(--border);
+    .stimme-text::before { content: '\201C'; }
+    .stimme-text::after  { content: '\201D'; }
+    /* Local Guide ist KEINE Auszeichnung von Google fuer die Praxis,
+       sondern sagt nur, dass dieser Nutzer viel bewertet. Deshalb
+       zurueckhaltend gesetzt und mit Erklaerung im title-Attribut. */
+    .stimme-guide {
+      display: inline-flex; align-self: flex-start; align-items: center;
+      margin-top: 1.1rem; padding: 0.3rem 0.65rem;
+      background: var(--petrol-bg); color: var(--text-gruen);
+      border-radius: 999px; font-size: 0.68rem;
+      letter-spacing: 0.04em; font-weight: 500;
+      cursor: help;
     }
-    .stimme-avatar {
-      width: 38px; height: 38px; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 600; font-size: 0.88rem; color: white; flex-shrink: 0;
-    }
-    .stimme-name { font-size: 0.85rem; font-weight: 600; color: var(--text); }
-    .stimme-stars { color: #c8963c; font-size: 0.72rem; letter-spacing: 0.05em; margin-top: 0.1rem; }
     .stimmen-cta { text-align: center; margin-top: 2.5rem; }
     /* Pflichtangabe nach § 5b Abs. 3 UWG: Woher die Zitate stammen und
        ob ihre Echtheit geprueft wird. Dieser Hinweis muss stehen bleiben,
@@ -1811,7 +1847,7 @@
       .gal-v4:not(:nth-child(3n+1)) .gal-label-v4 span { font-size: 0.76rem; }
       .gal-v4:not(:nth-child(3n+1)) .gal-label-v4 small { display: none; }
       /* ── KARUSSELLS (nur Handy): wischbar mit Einrasten ── */
-      .leistungen-grid, .stimmen-grid {
+      .leistungen-grid {
         display: flex;
         overflow-x: auto;
         scroll-snap-type: x mandatory;
@@ -1819,18 +1855,26 @@
         scrollbar-width: none;
         -webkit-overflow-scrolling: touch;
       }
-      .leistungen-grid::-webkit-scrollbar, .stimmen-grid::-webkit-scrollbar { display: none; }
+      .leistungen-grid::-webkit-scrollbar { display: none; }
       .leistungen-grid { padding: 1.25rem 11% 1.5rem; perspective: 1200px; }
-      .stimmen-grid { padding: 1rem 9% 1.75rem; }
+      /* Auf dem Handy kein Laufband: zum Wischen, damit man in Ruhe
+         lesen kann und der Akku nicht durch Dauerbewegung leidet. */
+      .stimmen-band {
+        overflow-x: auto; scroll-snap-type: x mandatory;
+        scrollbar-width: none; -webkit-overflow-scrolling: touch;
+        -webkit-mask-image: none; mask-image: none;
+        padding: 0 7% 0.5rem;
+      }
+      .stimmen-band::-webkit-scrollbar { display: none; }
+      /* align-items: start — sonst bekommt jede Karte die Hoehe der
+         laengsten, und beim Wischen steht unter kurzen Texten eine
+         riesige weisse Flaeche. */
+      .stimmen-spur { animation: none; width: auto; gap: 0.9rem; align-items: flex-start; }
+      .stimme-card { width: 80vw; flex: 0 0 80vw; scroll-snap-align: center; }
       .leistung-card {
         flex: 0 0 78%;
         scroll-snap-align: center;
         transition: none;
-        will-change: transform;
-      }
-      .stimme-card {
-        flex: 0 0 82%;
-        scroll-snap-align: center;
         will-change: transform;
       }
       .karussell-dots { display: flex; justify-content: center; gap: 0.5rem; margin-top: 1.25rem; }
@@ -2197,42 +2241,122 @@
     <img class="abschnitt-icon a-zoom" src="images/icons/zwei-sprechblasen.svg" alt="" width="44" height="44" loading="lazy" decoding="async">
     <p class="eyebrow-v4 a-ruhig">Was Patienten sagen</p>
     <h2 class="h2-serif a-auf a-takt-1">Stimmen aus <em>der Praxis</em></h2>
-    <div class="stimmen-grid a-blende a-takt-3">
-      <div class="stimme-card">
-        <div class="stimme-quote-mark">&ldquo;</div>
-        <p class="stimme-text">Sehr freundliche und kompetente Praxis. Das Team nimmt sich Zeit, erklärt jeden Schritt und macht auch ängstlichen Patienten die Behandlung angenehm. Ich bin seit Jahren Patientin und kann die Praxis nur wärmstens empfehlen!</p>
-        <div class="stimme-author">
-          <div class="stimme-avatar" style="background:linear-gradient(135deg,#8DA290,#6B7F68)">S</div>
-          <div>
-            <div class="stimme-name">Sandra K.</div>
-            <div class="stimme-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+    <!-- LAUFBAND MIT BEWERTUNGEN
+         Die Karten laufen langsam nach links und sind doppelt vorhanden
+         (aria-hidden auf der Kopie), damit der Lauf nahtlos wirkt.
+         Beim Darueberfahren haelt es an; wer im System Bewegung reduziert
+         hat, bekommt stattdessen eine ruhige Liste zum Wischen.
+         Neue Bewertung aufnehmen: eine <figure class="stimme-card"> in
+         BEIDE Spuren kopieren, sonst stockt der Lauf. -->
+    <div class="stimmen-band a-blende a-takt-3" id="stimmen-band">
+      <div class="stimmen-spur" id="stimmen-spur">
+        <figure class="stimme-card" data-geschlecht="w">
+          <div class="stimme-kopf">
+            <img class="stimme-bild" src="images/avatare/avatar-1.svg" alt="" width="44" height="44" loading="lazy" decoding="async">
+            <div class="stimme-wer">
+              <span class="stimme-name">Tatjana R.</span>
+              <span class="stimme-wann">vor einer Woche</span>
+            </div>
+            <svg class="stimme-g" width="16" height="16" viewBox="0 0 24 24" aria-label="Quelle: Google"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
           </div>
-        </div>
-      </div>
-      <div class="stimme-card">
-        <div class="stimme-quote-mark">&ldquo;</div>
-        <p class="stimme-text">Herr Schulz ist ein sehr erfahrener und einfühlsamer Zahnarzt. Die Behandlung war schmerzfrei und das Personal ausgesprochen nett. Ich fühle mich hier in besten Händen und komme gerne zur Kontrolle.</p>
-        <div class="stimme-author">
-          <div class="stimme-avatar" style="background:linear-gradient(135deg,#2d8e5a,#1a5c38)">M</div>
-          <div>
-            <div class="stimme-name">Markus T.</div>
-            <div class="stimme-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <div class="stimme-sterne" aria-label="5 von 5 Sternen"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg></div>
+          <blockquote class="stimme-text">Ein großartiges Team, alle sind sehr freundlich, zudem eine tolle Praxis und äußerst kompetente Zahnärzte.</blockquote>
+          
+        </figure>
+        <figure class="stimme-card" data-geschlecht="m">
+          <div class="stimme-kopf">
+            <img class="stimme-bild" src="images/avatare/avatar-1.svg" alt="" width="44" height="44" loading="lazy" decoding="async">
+            <div class="stimme-wer">
+              <span class="stimme-name">Werner S.</span>
+              <span class="stimme-wann">vor 3 Wochen</span>
+            </div>
+            <svg class="stimme-g" width="16" height="16" viewBox="0 0 24 24" aria-label="Quelle: Google"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
           </div>
-        </div>
-      </div>
-      <div class="stimme-card">
-        <div class="stimme-quote-mark">&ldquo;</div>
-        <p class="stimme-text">Meine Kinder gehen hier seit Jahren hin und haben keinerlei Angst vorm Zahnarzt. Das sagt alles! Tolle Atmosphäre, verständnisvolles Team und immer pünktliche Termine. Absolute Empfehlung!</p>
-        <div class="stimme-author">
-          <div class="stimme-avatar" style="background:linear-gradient(135deg,#8a6a3a,#5c4220)">A</div>
-          <div>
-            <div class="stimme-name">Anna W.</div>
-            <div class="stimme-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <div class="stimme-sterne" aria-label="5 von 5 Sternen"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg></div>
+          <blockquote class="stimme-text">Kompetente Hilfe, freundliches Personal, Terminierung und somit keine langen Wartezeiten</blockquote>
+          <span class="stimme-guide" title="Local Guides sind Google-Nutzer, die besonders viele Orte bewerten">Local&nbsp;Guide · 66 Rezensionen</span>
+        </figure>
+        <figure class="stimme-card" data-geschlecht="w">
+          <div class="stimme-kopf">
+            <img class="stimme-bild" src="images/avatare/avatar-1.svg" alt="" width="44" height="44" loading="lazy" decoding="async">
+            <div class="stimme-wer">
+              <span class="stimme-name">Katharina D.</span>
+              <span class="stimme-wann">vor 3 Monaten</span>
+            </div>
+            <svg class="stimme-g" width="16" height="16" viewBox="0 0 24 24" aria-label="Quelle: Google"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
           </div>
-        </div>
+          <div class="stimme-sterne" aria-label="5 von 5 Sternen"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg></div>
+          <blockquote class="stimme-text">Sehr liebe, kompetente und verständnisvolle Praxis, vor allem auch für Angstpatienten. Großes Lob an das ganze Team!</blockquote>
+          
+        </figure>
+        <figure class="stimme-card" data-geschlecht="m">
+          <div class="stimme-kopf">
+            <img class="stimme-bild" src="images/avatare/avatar-1.svg" alt="" width="44" height="44" loading="lazy" decoding="async">
+            <div class="stimme-wer">
+              <span class="stimme-name">Jochen</span>
+              <span class="stimme-wann">vor 2 Monaten</span>
+            </div>
+            <svg class="stimme-g" width="16" height="16" viewBox="0 0 24 24" aria-label="Quelle: Google"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+          </div>
+          <div class="stimme-sterne" aria-label="5 von 5 Sternen"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg></div>
+          <blockquote class="stimme-text">Sehr gute Praxis… sowie Personal… immer freundlich… kurze Terminvergabe</blockquote>
+          <span class="stimme-guide" title="Local Guides sind Google-Nutzer, die besonders viele Orte bewerten">Local&nbsp;Guide · 102 Rezensionen</span>
+        </figure>
+        <figure class="stimme-card" data-geschlecht="w">
+          <div class="stimme-kopf">
+            <img class="stimme-bild" src="images/avatare/avatar-1.svg" alt="" width="44" height="44" loading="lazy" decoding="async">
+            <div class="stimme-wer">
+              <span class="stimme-name">Melanie N.</span>
+              <span class="stimme-wann">vor 10 Monaten</span>
+            </div>
+            <svg class="stimme-g" width="16" height="16" viewBox="0 0 24 24" aria-label="Quelle: Google"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+          </div>
+          <div class="stimme-sterne" aria-label="5 von 5 Sternen"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg></div>
+          <blockquote class="stimme-text">Ich war zum ersten Mal dort und ich muss sagen, es war wunderbar. Habe endlich eine neue Wohlfühl-Zahnarztpraxis gefunden.</blockquote>
+          
+        </figure>
+        <figure class="stimme-card" data-geschlecht="m">
+          <div class="stimme-kopf">
+            <img class="stimme-bild" src="images/avatare/avatar-1.svg" alt="" width="44" height="44" loading="lazy" decoding="async">
+            <div class="stimme-wer">
+              <span class="stimme-name">Philipp S.</span>
+              <span class="stimme-wann">vor 2 Jahren</span>
+            </div>
+            <svg class="stimme-g" width="16" height="16" viewBox="0 0 24 24" aria-label="Quelle: Google"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+          </div>
+          <div class="stimme-sterne" aria-label="5 von 5 Sternen"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg></div>
+          <blockquote class="stimme-text">… dort habe ich schnelle Abhilfe bei einem Notfall erhalten. Es wurde letztlich ein Zahn gezogen, auch dieser Vorgang lief für mich sehr angenehm und schmerzfrei ab!</blockquote>
+          <span class="stimme-guide" title="Local Guides sind Google-Nutzer, die besonders viele Orte bewerten">Local&nbsp;Guide · 23 Rezensionen</span>
+        </figure>
+        <figure class="stimme-card" data-geschlecht="w">
+          <div class="stimme-kopf">
+            <img class="stimme-bild" src="images/avatare/avatar-1.svg" alt="" width="44" height="44" loading="lazy" decoding="async">
+            <div class="stimme-wer">
+              <span class="stimme-name">Tanja</span>
+              <span class="stimme-wann">vor einem Jahr</span>
+            </div>
+            <svg class="stimme-g" width="16" height="16" viewBox="0 0 24 24" aria-label="Quelle: Google"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+          </div>
+          <div class="stimme-sterne" aria-label="5 von 5 Sternen"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg></div>
+          <blockquote class="stimme-text">Das ganze Team ist super freundlich, total einfühlsam und nimmt einem die Angst. Ich bin eigentlich eine richtige Angstpatientin.</blockquote>
+          
+        </figure>
+        <figure class="stimme-card" data-geschlecht="m">
+          <div class="stimme-kopf">
+            <img class="stimme-bild" src="images/avatare/avatar-1.svg" alt="" width="44" height="44" loading="lazy" decoding="async">
+            <div class="stimme-wer">
+              <span class="stimme-name">Kami S.</span>
+              <span class="stimme-wann">vor einem Jahr</span>
+            </div>
+            <svg class="stimme-g" width="16" height="16" viewBox="0 0 24 24" aria-label="Quelle: Google"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+          </div>
+          <div class="stimme-sterne" aria-label="5 von 5 Sternen"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg></div>
+          <blockquote class="stimme-text">Bester Zahnarzt überhaupt! Komm immer wieder gern hier her.</blockquote>
+          <span class="stimme-guide" title="Local Guides sind Google-Nutzer, die besonders viele Orte bewerten">Local&nbsp;Guide · 4 Rezensionen</span>
+        </figure>
       </div>
     </div>
-    <div class="karussell-dots" id="stimmen-dots" aria-label="Bewertungen durchblättern"></div>
+
     <div class="stimmen-cta">
       <a class="btn-google-v4" href="https://maps.app.goo.gl/a6EErPNJfFF2p9xK6" target="_blank" rel="noopener">
         <svg width="15" height="15" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
@@ -3526,7 +3650,59 @@
   }
   /* Letzter Wert = Anteil der Kartenbreite an der Karussell-Breite */
   initKarussell('.leistungen-grid', 'leistungen-dots', 'coverflow', 0.78);
-  initKarussell('.stimmen-grid', 'stimmen-dots', 'faecher', 0.82);
+  /* ── BEWERTUNGS-LAUFBAND ──────────────────────────────────────────
+     Zwei Aufgaben: jeder Karte eine passende Figur geben, und die Spur
+     verdoppeln, damit der Lauf nahtlos weiterlaeuft.
+     Die Figuren liegen in images/avatare/. Weitere hinzufuegen: Datei
+     ablegen und die Nummer unten in die passende Liste eintragen. */
+  (function () {
+    const spur = document.getElementById('stimmen-spur');
+    const band = document.getElementById('stimmen-band');
+    if (!spur || !band) return;
+
+    const FIGUREN = {
+      m: [1, 4, 6, 10],      // eher maennlich gelesen
+      w: [3, 5, 7, 8, 9],    // eher weiblich gelesen
+      x: [2, 10]             // neutral, auch fuer anonyme Stimmen
+    };
+
+    /* Jede Karte bekommt beim Laden eine zufaellige, aber zum Namen
+       passende Figur. Innerhalb eines Seitenaufrufs bekommt niemand
+       zweimal dieselbe, solange genug Figuren da sind. */
+    const karten = [...spur.querySelectorAll('.stimme-card')];
+    const vergeben = { m: [], w: [], x: [] };
+    karten.forEach(karte => {
+      const g = karte.dataset.geschlecht || 'x';
+      let topf = FIGUREN[g].filter(n => !vergeben[g].includes(n));
+      if (!topf.length) { vergeben[g] = []; topf = FIGUREN[g]; }
+      const nr = topf[Math.floor(Math.random() * topf.length)];
+      vergeben[g].push(nr);
+      const bild = karte.querySelector('.stimme-bild');
+      if (bild) bild.src = 'images/avatare/avatar-' + nr + '.svg';
+    });
+
+    /* Wer Bewegung reduziert hat, bekommt keinen Lauf — dann waere eine
+       zweite Spur nur doppelter Text fuer Vorleseprogramme. */
+    const ruhig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const schmal = window.matchMedia('(max-width: 768px)').matches;
+    if (ruhig || schmal) {
+      spur.style.animation = 'none';
+      return;
+    }
+
+    /* Spur verdoppeln. Die Kopie ist fuer Vorleseprogramme unsichtbar
+       und nicht anspringbar, sonst liest sie jede Stimme zweimal vor. */
+    const kopie = spur.cloneNode(true);
+    kopie.querySelectorAll('.stimme-card').forEach(k => {
+      k.setAttribute('aria-hidden', 'true');
+      k.querySelectorAll('a, button').forEach(el => el.setAttribute('tabindex', '-1'));
+    });
+    [...kopie.children].forEach(kind => spur.appendChild(kind));
+
+    /* Tempo an die Menge anpassen: mehr Karten brauchen laenger fuer
+       eine Runde, sonst wird es mit jeder neuen Stimme schneller. */
+    band.style.setProperty('--band-dauer', (karten.length * 8) + 's');
+  })();
 
   /* ╔═══ EINBLENDEN BEIM SCROLLEN (2/2: Ablauf) ══════════════════════╗
      Jeder markierte Baustein wird beim ersten Erscheinen einmal
