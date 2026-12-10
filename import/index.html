@@ -3365,11 +3365,51 @@
   })();
 
   /* ── SCROLL HELPERS ── */
+  /* ── NACHSTEUERN NACH EINEM SPRUNG ──
+     Waehrend sanft gescrollt wird, laden unterwegs Bilder nach und auf dem
+     Handy faehrt die Adressleiste ein. Beides aendert die Seitenhoehe, und
+     man landet dann mitten in der Sektion statt an ihrem oberen Rand.
+     Deshalb: sobald das Scrollen zur Ruhe kommt, nachmessen und notfalls
+     noch einmal korrigieren. Scrollt der Besucher selbst (Rad, Finger,
+     Tastatur), wird sofort losgelassen — es soll niemand dagegen ankaempfen. */
+  function nachsteuern(el) {
+    if (!el) return;
+    const schluss = Date.now() + 3000;
+    let still = null, laeuft = true;
+    function beenden() {
+      if (!laeuft) return;
+      laeuft = false;
+      clearTimeout(still);
+      window.removeEventListener('scroll', beiScroll);
+      ['wheel', 'touchstart', 'keydown'].forEach(e => window.removeEventListener(e, beenden));
+    }
+    function pruefen() {
+      if (!laeuft) return;
+      const soll = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+      const abweichung = el.getBoundingClientRect().top - soll;
+      if (Math.abs(abweichung) > 3 && Date.now() < schluss) {
+        el.scrollIntoView({ behavior: 'smooth' });
+        still = setTimeout(pruefen, 260);   /* nach der Korrektur nochmal messen */
+        return;
+      }
+      beenden();
+    }
+    function beiScroll() { clearTimeout(still); still = setTimeout(pruefen, 200); }
+    window.addEventListener('scroll', beiScroll, { passive: true });
+    ['wheel', 'touchstart', 'keydown'].forEach(e =>
+      window.addEventListener(e, beenden, { passive: true, once: true }));
+    beiScroll();
+    setTimeout(beenden, 3200);
+  }
+
   function scrollToSection(id) {
     showMain();
     setTimeout(() => {
       const el = document.getElementById(id);
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
+      if (!el) return;
+      const ruhig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      el.scrollIntoView({ behavior: ruhig ? 'auto' : 'smooth' });
+      if (!ruhig) nachsteuern(el);
     }, 50);
   }
 
