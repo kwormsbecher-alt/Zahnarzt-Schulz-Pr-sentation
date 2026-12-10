@@ -838,22 +838,34 @@
     /* Das Logo schwebt ueber dem Satz, ohne Platz zu beanspruchen —
        sonst wuerde die Zeile beim Erscheinen verrutschen. */
     .stolz { position: relative; }
+    /* Das Logo wird per JavaScript genau dort platziert, wo gleich das
+       Wort "Google" steht. Es liegt frei darueber, damit die Zeile
+       nicht verrutscht. */
     .stolz-logo {
-      position: absolute; left: 50%; top: 44%;
-      width: 84px; height: 84px;
-      margin: -42px 0 0 -42px;
+      position: absolute; left: 0; top: 0;
       opacity: 0; pointer-events: none;
-      transform: scale(0.45);
+      transform: scale(0.3);
       z-index: 3;
     }
     .stolz-logo.kommt {
-      transition: opacity 0.42s ease, transform 0.42s cubic-bezier(0.2, 1.4, 0.4, 1);
+      /* Der Ueberschwinger in der Kurve laesst es aufploppen statt
+         nur aufzutauchen. */
+      transition: opacity 0.3s ease, transform 0.46s cubic-bezier(0.2, 1.5, 0.4, 1);
       opacity: 1; transform: scale(1);
     }
-    .stolz-logo.wandert {
-      transition: opacity 0.3s ease 0.42s,
-                  transform 0.62s cubic-bezier(0.65, 0, 0.25, 1);
-      opacity: 0;
+    .stolz-logo.geht {
+      transition: opacity 0.34s ease, transform 0.34s ease;
+      opacity: 0; transform: scale(1.35);
+    }
+
+    /* "Google" ist zuerst auf Breite null zusammengeschoben und faehrt
+       dann heraus, sobald das Logo verschwindet. overflow: clip statt
+       hidden, damit die Schrift nicht an den Unterlaengen beschnitten
+       wird. */
+    .stolz-g {
+      display: inline-block; vertical-align: bottom;
+      overflow-x: clip; white-space: nowrap;
+      transition: width 0.55s cubic-bezier(0.3, 0.9, 0.3, 1);
     }
     .stolz-sterne {
       display: flex; justify-content: center; gap: 0.4rem;
@@ -880,9 +892,13 @@
       font-size: 0.95rem; line-height: 1.7; font-weight: 300;
       color: var(--text-leise); margin: 0;
     }
+    /* Umbruch als eigenes Element statt <br>: auf schmalen Schirmen wird
+       es ausgeblendet, das Leerzeichen davor bleibt aber stehen. Mit
+       einem ausgeblendeten <br> klebten die Saetze aneinander. */
+    .stolz-umbruch { display: block; }
     @media (max-width: 768px) {
       .stolz-sterne svg { width: 27px; height: 27px; }
-      .stolz-sub br { display: none; }
+      .stolz-umbruch { display: none; }
     }
 
     .stimmen-band {
@@ -2347,7 +2363,7 @@
         <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
       </svg>
       <p class="stolz-satz" id="stolz-satz"><span class="stolz-a">Gut bewertet</span> <em class="stolz-b">bei <span class="stolz-g">Google</span></em></p>
-      <p class="stolz-sub">Von den Menschen, die bei uns auf dem Stuhl sitzen.<br>Darauf sind wir ein bisschen stolz.</p>
+      <p class="stolz-sub">Von den Menschen, die bei uns auf dem Stuhl sitzen. <span class="stolz-umbruch"></span>Darauf sind wir ein bisschen stolz.</p>
     </div>
 
     <div class="stimmen-band a-blende a-takt-3" id="stimmen-band">
@@ -3786,8 +3802,9 @@
     const g = satz.querySelector('.stolz-g');
     if (!a || !b || !g) return;
 
-    const SPIEL_MS   = 2600;   // wie lange gewechselt wird
+    const SPIEL_MS   = 2600;   // wie lange die Schriften wechseln
     const TAKT_MS    = 130;    // Abstand zwischen zwei Schriften
+    const LOGO_MS    = 950;    // wie lange das Logo allein stehen bleibt
     const FARBEN_MS  = 900;    // wie lange Google bunt bleibt
 
     const SCHRIFTEN = [
@@ -3819,15 +3836,14 @@
          Schrift wie Impact passte sonst nicht hinein und der Satz braeche
          mitten im Wort um. */
       a.style.minWidth = a.offsetWidth + 'px';
-      b.style.minWidth = b.offsetWidth + 'px';
       satz.classList.add('spielt');
 
       let i = 0;
       const uhr = setInterval(() => {
-        /* Beide Haelften bekommen unabhaengig voneinander eine zufaellige
-           Schrift — das wirkt lebendiger als ein Gleichschritt. */
+        /* Nur "Gut bewertet" wechselt. "bei Google" bleibt ruhig in der
+           eigenen Schrift — dort passiert gleich das Logo, und zwei
+           Effekte gleichzeitig heben sich gegenseitig auf. */
         a.style.fontFamily = SCHRIFTEN[Math.floor(Math.random() * SCHRIFTEN.length)];
-        b.style.fontFamily = SCHRIFTEN[Math.floor(Math.random() * SCHRIFTEN.length)];
         i++;
       }, TAKT_MS);
 
@@ -3835,15 +3851,13 @@
         clearInterval(uhr);
         /* Zurueck in die eigene Schrift … */
         a.style.fontFamily = '';
-        b.style.fontFamily = '';
         a.style.minWidth = '';
-        b.style.minWidth = '';
         satz.classList.remove('spielt');
 
-        /* "Google" in einzelne Buchstaben zerlegen — jeder bekommt
-           gleich seine eigene Farbe, und wir brauchen das "G" als
-           Landepunkt fuer das Logo. */
+        /* "Google" in einzelne Buchstaben zerlegen, damit jeder gleich
+           seine eigene Farbe bekommen kann. */
         const wort = g.textContent;
+        const breite = g.offsetWidth;
         g.textContent = '';
         const buchstaben = [...wort].map(zeichen => {
           const span = document.createElement('span');
@@ -3853,27 +3867,37 @@
           return span;
         });
 
-        /* Das Logo erscheint gross in der Mitte … */
         const logo = document.getElementById('stolz-logo');
         if (!logo) return faerben();
-        logo.classList.add('kommt');
 
-        /* … und wandert dann auf das "G", wo es sich in den Buchstaben
-           aufloest. Erst beim Ankommen laufen die Farben durch — so
-           sieht es aus, als haette das Logo sie mitgebracht. */
-        setTimeout(() => {
-          const ziel = buchstaben[0].getBoundingClientRect();
-          const jetzt = logo.getBoundingClientRect();
-          const dx = (ziel.left + ziel.width / 2) - (jetzt.left + jetzt.width / 2);
-          const dy = (ziel.top + ziel.height / 2) - (jetzt.top + jetzt.height / 2);
-          /* Auf die Hoehe des Buchstabens schrumpfen, nicht auf seine
-             Breite — sonst wird das runde Logo zum Oval. */
-          const mass = ziel.height / jetzt.height;
-          logo.classList.add('wandert');
-          logo.style.transform =
-            'translate(' + dx.toFixed(1) + 'px, ' + dy.toFixed(1) + 'px) scale(' + mass.toFixed(3) + ')';
-          setTimeout(faerben, 300);
-        }, 620);
+        /* Das Wort auf Breite null zusammenschieben — an seiner Stelle
+           steht gleich nur das Logo. */
+        g.style.width = '0px';
+
+        /* Logo genau dort platzieren, wo das Wort beginnt. Gemessen
+           wird nach dem Zusammenschieben, damit die Stelle stimmt. */
+        requestAnimationFrame(() => {
+          const kasten  = satz.parentElement.getBoundingClientRect();
+          const stelle  = g.getBoundingClientRect();
+          const hoehe   = parseFloat(getComputedStyle(satz).fontSize) * 0.92;
+          logo.style.width  = hoehe + 'px';
+          logo.style.height = hoehe + 'px';
+          logo.style.left   = (stelle.left - kasten.left) + 'px';
+          logo.style.top    = (stelle.bottom - kasten.top - hoehe * 1.02) + 'px';
+          logo.classList.add('kommt');
+
+          /* Logo steht einen Moment allein — dann verschwindet es, und
+             das Wort faehrt an seiner Stelle heraus. */
+          setTimeout(() => {
+            logo.classList.remove('kommt');
+            logo.classList.add('geht');
+            g.style.width = breite + 'px';
+            setTimeout(faerben, 180);
+            /* Feste Breite wieder loesen, sonst passt sie nicht mehr,
+               wenn jemand die Schriftgroesse aendert. */
+            setTimeout(() => { g.style.width = ''; }, 700);
+          }, LOGO_MS);
+        });
 
         function faerben() {
           buchstaben.forEach((span, nr) => {
