@@ -3827,11 +3827,16 @@
        schnelle Wechsel koennen unangenehm bis ausloesend sein. */
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    let gelaufen = false;
-    const masse = {};
+    let gelaufen = false;   // Animation schon gelaufen?
+    let bereit   = false;   // Breiten gemessen und versteckt?
+    let wollte   = false;   // sichtbar geworden, bevor bereit?
+    const masse  = {};
 
     function spielen() {
       if (gelaufen) return;
+      /* Kommt der Besucher schneller als die Schriften, erst merken
+         und starten, sobald die Vorbereitung durch ist. */
+      if (!bereit) { wollte = true; return; }
       gelaufen = true;
 
       /* Mindestbreite festhalten, damit die Zeile nicht bei jeder neuen
@@ -3841,21 +3846,6 @@
       a.style.minWidth = a.offsetWidth + 'px';
       satz.classList.add('spielt');
 
-      /* Breiten messen, SOLANGE noch alles sichtbar ist — danach sind
-         die Teile zusammengeschoben und nicht mehr messbar. */
-      masse.voll   = b.offsetWidth;          // "bei Google"
-      masse.google = g.offsetWidth;          // nur "Google"
-      masse.bei    = masse.voll - masse.google;
-
-      /* Zum Start steht nur "Gut bewertet" da. */
-      b.style.transition = 'none';
-      g.style.transition = 'none';
-      b.style.width = '0px';
-      g.style.width = '0px';
-      requestAnimationFrame(() => {
-        b.style.transition = '';
-        g.style.transition = '';
-      });
 
       let i = 0;
       const uhr = setInterval(() => {
@@ -3937,6 +3927,35 @@
           }, buchstaben.length * 70 + FARBEN_MS);
         }
       }, SPIEL_MS);
+    }
+
+    /* Breiten messen und alles ausser "Gut bewertet" wegschieben —
+       und zwar SOFORT beim Laden, nicht erst wenn die Animation
+       startet. Sonst sieht man erst den ganzen Satz, und "bei Google"
+       verschwindet dann vor den Augen des Besuchers wieder.
+
+       Gemessen wird erst, wenn die eigenen Schriften geladen sind:
+       vorher stehen noch Ersatzschriften mit anderen Breiten da. */
+    function vorbereiten() {
+      masse.voll   = b.offsetWidth;          // "bei Google"
+      masse.google = g.offsetWidth;          // nur "Google"
+      masse.bei    = masse.voll - masse.google;
+      if (!masse.voll) return;               // noch nicht im Layout
+      b.style.transition = 'none';
+      g.style.transition = 'none';
+      b.style.width = '0px';
+      g.style.width = '0px';
+      requestAnimationFrame(() => {
+        b.style.transition = '';
+        g.style.transition = '';
+        bereit = true;
+        if (wollte) spielen();
+      });
+    }
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(vorbereiten);
+    } else {
+      vorbereiten();
     }
 
     /* Erst starten, wenn der Satz wirklich zu sehen ist — sonst laeuft
