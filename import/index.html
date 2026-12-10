@@ -867,6 +867,10 @@
       display: inline-block; vertical-align: bottom;
       overflow-x: clip; white-space: nowrap;
       transition: width 0.5s cubic-bezier(0.3, 0.9, 0.3, 1);
+      /* Linksbuendig, nicht geerbt zentriert: sonst rueckt der Inhalt in
+         seiner breiter werdenden Box in die Mitte, und zwischen "bei"
+         und "Google" klafft waehrend des Uebergangs eine Luecke. */
+      text-align: left;
     }
     .stolz-sterne {
       display: flex; justify-content: center; gap: 0.4rem;
