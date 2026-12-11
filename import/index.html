@@ -2032,16 +2032,26 @@
          beim Scrollen nicht springt; vh als Rueckfall fuer aeltere Browser).
          Knapper als frueher, weil jetzt noch die Ueberschrift darunter in
          den ersten Bildschirm passen soll. */
-      .hero-bild { padding: 0 0 0 1.5rem; }
+      /* Auf dem Rechner steht das Portraet auf der unteren Bildschirmkante,
+         der Schnitt faellt dort also mit dem Bildschirmrand zusammen. Oben
+         auf dem Handy gibt es diese Kante nicht — ein Freisteller, der
+         einfach mitten im Koerper aufhoert, sieht nach Fehler aus, und ein
+         Ausblenden laesst ihn durchsichtig werden.
+         Deshalb bekommt das Bild eine eigene Flaeche: eine Kachel in einem
+         etwas satteren Salbeiton, unten abgerundet. Michael steht darin und
+         die Kachelkante ist der Abschluss — kein Schnitt, sondern Rahmen.
+         Nebeneffekt: das helle Polo hebt sich vom satteren Ton deutlich
+         besser ab als vom hellen Hintergrund. */
+      .hero-bild {
+        padding: 0;
+        background: #DCE6DD;
+        border-radius: 0 0 26px 26px;
+        overflow: hidden;
+        justify-content: center;
+      }
       .hero-bild img {
-        height: min(44vh, calc((100vw - 1.5rem) * 1.1958));
-        height: min(44svh, calc((100vw - 1.5rem) * 1.1958));
-        /* Auf dem Rechner steht das Portraet auf der unteren Bildschirm-
-           kante, der Schnitt faellt also mit dem Rand zusammen. Hier oben
-           laege er mitten im Bild - deshalb laufen die letzten Prozent
-           weich in den Salbeiton aus statt hart abzubrechen. */
-        -webkit-mask-image: linear-gradient(to bottom, #000 87%, transparent 100%);
-        mask-image: linear-gradient(to bottom, #000 87%, transparent 100%);
+        height: min(44vh, calc(100vw * 1.1958));
+        height: min(44svh, calc(100vw * 1.1958));
       }
       .karriere-banner { grid-template-columns: 1fr; padding: 3.5rem 1.5rem; gap: 2rem; }
       .karriere-banner-btn { width: 100%; }
