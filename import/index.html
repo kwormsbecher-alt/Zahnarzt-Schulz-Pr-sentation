@@ -2019,39 +2019,17 @@
       .hamburger { display: flex; }
       .section-wrap { padding: 4rem 1.5rem; }
       #hero { grid-template-columns: 1fr; min-height: auto; }
-      /* Handy: Michaels Portraet steht ueber dem Text. Im Quelltext bleibt
-         es dahinter, damit Vorlesegeraete und Suchmaschinen zuerst die
-         Ueberschrift bekommen — nur die Anzeige wird getauscht. */
-      .hero-bild { order: -1; }
-      .hero-text-col { padding: 1.25rem 1.5rem 3rem; }
+      .hero-text-col { padding: 4rem 1.5rem 3rem; }
       /* Titel etwas kleiner, damit "unsere Leidenschaft" in eine Zeile passt */
       .hero-h1 { font-size: clamp(1.95rem, 7.4vw, 2.6rem); }
       .hero-h1 em { white-space: nowrap; }
-      /* Handy: Portraet oben, Text darunter. Hoehe auf etwa 44 % des
+      /* Handy: Text oben, Portraet darunter. Hoehe auf etwa 55 % des
          Bildschirms begrenzt (svh = bei sichtbarer Browserleiste, damit es
-         beim Scrollen nicht springt; vh als Rueckfall fuer aeltere Browser).
-         Knapper als frueher, weil jetzt noch die Ueberschrift darunter in
-         den ersten Bildschirm passen soll. */
-      /* Auf dem Rechner steht das Portraet auf der unteren Bildschirmkante,
-         der Schnitt faellt dort also mit dem Bildschirmrand zusammen. Oben
-         auf dem Handy gibt es diese Kante nicht — ein Freisteller, der
-         einfach mitten im Koerper aufhoert, sieht nach Fehler aus, und ein
-         Ausblenden laesst ihn durchsichtig werden.
-         Deshalb bekommt das Bild eine eigene Flaeche: eine Kachel in einem
-         etwas satteren Salbeiton, unten abgerundet. Michael steht darin und
-         die Kachelkante ist der Abschluss — kein Schnitt, sondern Rahmen.
-         Nebeneffekt: das helle Polo hebt sich vom satteren Ton deutlich
-         besser ab als vom hellen Hintergrund. */
-      .hero-bild {
-        padding: 0;
-        background: #DCE6DD;
-        border-radius: 0 0 26px 26px;
-        overflow: hidden;
-        justify-content: center;
-      }
+         beim Scrollen nicht springt; vh als Rueckfall fuer aeltere Browser). */
+      .hero-bild { padding: 0 0 0 1.5rem; }
       .hero-bild img {
-        height: min(44vh, calc(100vw * 1.1958));
-        height: min(44svh, calc(100vw * 1.1958));
+        height: min(55vh, calc((100vw - 1.5rem) * 1.1958));
+        height: min(55svh, calc((100vw - 1.5rem) * 1.1958));
       }
       .karriere-banner { grid-template-columns: 1fr; padding: 3.5rem 1.5rem; gap: 2rem; }
       .karriere-banner-btn { width: 100%; }
