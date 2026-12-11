@@ -843,10 +843,19 @@
        nicht verrutscht. */
     .stolz-logo {
       position: absolute; left: 0; top: 0;
-      opacity: 0; pointer-events: none;
+      /* Startgroesse: ohne width/height gibt der Browser einem SVG seine
+         Standardgroesse (oft 300x150) - ein unsichtbarer Klotz, der je nach
+         Browser Platz beansprucht. Die richtige Groesse setzt das Skript. */
+      width: 1em; height: 1em;
+      /* visibility zusaetzlich zu opacity: solange die Animation nicht
+         laeuft, ist das Logo fuer den Browser gar nicht vorhanden und kann
+         nirgends aufblitzen - auch nicht, wenn eine fremde Regel oder ein
+         abgebrochenes Skript die Deckkraft verstellt. */
+      opacity: 0; visibility: hidden; pointer-events: none;
       transform: scale(0.3);
       z-index: 3;
     }
+    .stolz-logo.kommt, .stolz-logo.geht { visibility: visible; }
     .stolz-logo.kommt {
       /* Der Ueberschwinger in der Kurve laesst es aufploppen statt
          nur aufzutauchen. */
@@ -2010,17 +2019,29 @@
       .hamburger { display: flex; }
       .section-wrap { padding: 4rem 1.5rem; }
       #hero { grid-template-columns: 1fr; min-height: auto; }
-      .hero-text-col { padding: 4rem 1.5rem 3rem; }
+      /* Handy: Michaels Portraet steht ueber dem Text. Im Quelltext bleibt
+         es dahinter, damit Vorlesegeraete und Suchmaschinen zuerst die
+         Ueberschrift bekommen — nur die Anzeige wird getauscht. */
+      .hero-bild { order: -1; }
+      .hero-text-col { padding: 1.25rem 1.5rem 3rem; }
       /* Titel etwas kleiner, damit "unsere Leidenschaft" in eine Zeile passt */
       .hero-h1 { font-size: clamp(1.95rem, 7.4vw, 2.6rem); }
       .hero-h1 em { white-space: nowrap; }
-      /* Handy: Text oben, Portraet darunter. Hoehe auf etwa 55 % des
+      /* Handy: Portraet oben, Text darunter. Hoehe auf etwa 44 % des
          Bildschirms begrenzt (svh = bei sichtbarer Browserleiste, damit es
-         beim Scrollen nicht springt; vh als Rueckfall fuer aeltere Browser). */
+         beim Scrollen nicht springt; vh als Rueckfall fuer aeltere Browser).
+         Knapper als frueher, weil jetzt noch die Ueberschrift darunter in
+         den ersten Bildschirm passen soll. */
       .hero-bild { padding: 0 0 0 1.5rem; }
       .hero-bild img {
-        height: min(55vh, calc((100vw - 1.5rem) * 1.1958));
-        height: min(55svh, calc((100vw - 1.5rem) * 1.1958));
+        height: min(44vh, calc((100vw - 1.5rem) * 1.1958));
+        height: min(44svh, calc((100vw - 1.5rem) * 1.1958));
+        /* Auf dem Rechner steht das Portraet auf der unteren Bildschirm-
+           kante, der Schnitt faellt also mit dem Rand zusammen. Hier oben
+           laege er mitten im Bild - deshalb laufen die letzten Prozent
+           weich in den Salbeiton aus statt hart abzubrechen. */
+        -webkit-mask-image: linear-gradient(to bottom, #000 87%, transparent 100%);
+        mask-image: linear-gradient(to bottom, #000 87%, transparent 100%);
       }
       .karriere-banner { grid-template-columns: 1fr; padding: 3.5rem 1.5rem; gap: 2rem; }
       .karriere-banner-btn { width: 100%; }
