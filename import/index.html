@@ -2009,6 +2009,128 @@
     }
     .karussell-dots button.active { background: var(--petrol2); transform: scale(1.3); }
 
+
+    /* ── FEEDBACK-RUNDE 11.12.2026 ──
+       Live-Status, Angst-Pille/-Bereich, Portraet vor Kreis und
+       Leistungen als swipebare Karte auf allen Breiten. */
+    .hero-status-row { display:flex; align-items:center; gap:.65rem; flex-wrap:wrap; margin-bottom:1.35rem; }
+    .hero-status-row .eyebrow-v4 { margin-bottom:0; }
+    .live-status {
+      display:inline-flex; align-items:center; gap:.5rem;
+      padding:.42rem .8rem; border-radius:999px;
+      background:rgba(255,255,255,.78); border:1px solid var(--border2);
+      color:var(--text); font-size:.82rem; font-weight:500; line-height:1.25;
+      text-decoration:none;
+    }
+    .live-status-punkt { width:9px; height:9px; border-radius:50%; background:#9aa39d; flex-shrink:0; }
+    .live-status.ist-offen .live-status-punkt { background:#4d8a57; box-shadow:0 0 0 4px rgba(77,138,87,.16); }
+    .live-status.ist-geschlossen .live-status-punkt { background:#b07a45; box-shadow:0 0 0 4px rgba(176,122,69,.14); }
+    .hero-pills { display:flex; flex-wrap:wrap; gap:.65rem; margin-top:1.15rem; }
+    .hero-cta-tel { background:var(--petrol); border-color:var(--petrol); color:var(--white); }
+    .hero-cta-tel svg { color:var(--white); }
+    .hero-cta-tel:hover { background:var(--petrol2); color:var(--white); }
+    .hero-cta.route-link { background:transparent; color:var(--text); border:1.5px solid var(--petrol-mid); }
+    .hero-cta.route-link:hover { background:rgba(255,255,255,.55); }
+    @media (max-width:1100px) {
+      .hero-sub { margin-bottom:1.6rem; }
+      .hero-trust { margin-top:1.4rem; gap:.6rem; }
+    }
+    .angst-pille {
+      display:inline-flex; flex-direction:column; align-items:flex-start; gap:.1rem;
+      padding:.68rem 1.05rem; border-radius:999px;
+      background:var(--petrol-bg); border:1px solid var(--petrol-mid);
+      color:var(--text); text-decoration:none; font-size:.9rem; font-weight:500;
+      transition:transform .15s, background .18s;
+    }
+    .angst-pille:hover { background:#dce9df; transform:translateY(-1px); }
+    .angst-pille small { color:var(--text-gruen); font-weight:400; }
+    /* Portraet VOR einem Kreis: Der Kreis liegt hinter der freigestellten
+       Person, sein oberer Rand endet deutlich unterhalb der Haare.
+       Unten darf das Bild an der Sektionskante enden. */
+    .hero-bild { position:relative; isolation:isolate; }
+    .hero-bild::before {
+      content:""; position:absolute; z-index:0;
+      width:min(38vw,540px); aspect-ratio:1; border-radius:50%;
+      right:5%; top:34%;
+      background:radial-gradient(circle at 38% 32%, #ffffff 0%, #d7e6da 58%, #bcd2c2 100%);
+      border:1px solid rgba(107,127,104,.18);
+      box-shadow:0 24px 70px rgba(46,51,48,.10);
+    }
+    .hero-bild picture { position:relative; z-index:1; }
+
+    /* Leistungen: eine swipebare Kartenreihe statt langer Liste.
+       Bild und Text wechseln gemeinsam mit der Karte. */
+    .leistungen-grid {
+      display:flex; overflow-x:auto; scroll-snap-type:x mandatory;
+      gap:1.25rem; padding:1.25rem .25rem 1.5rem;
+      scrollbar-width:none; -webkit-overflow-scrolling:touch;
+      outline:none;
+    }
+    .leistungen-grid::-webkit-scrollbar { display:none; }
+    .leistungen-grid:focus-visible { box-shadow:0 0 0 3px var(--petrol-mid); border-radius:14px; }
+    .leistungen-grid .leistung-card { flex:0 0 clamp(300px,31%,400px); scroll-snap-align:start; }
+    .leistungen-grid .karussell-klon { display:none !important; }
+    .leistungen-steuerung {
+      display:flex; align-items:center; justify-content:center; gap:1rem; margin-top:.35rem;
+    }
+    .leistungen-steuerung .karussell-dots { display:flex; justify-content:center; gap:.5rem; margin-top:0; }
+    .leistungen-pfeil {
+      width:44px; height:44px; border-radius:50%; flex-shrink:0;
+      display:inline-flex; align-items:center; justify-content:center;
+      background:var(--white); border:1px solid var(--border2); color:var(--text-gruen);
+      cursor:pointer; transition:transform .15s, background .18s;
+    }
+    .leistungen-pfeil:hover { background:var(--petrol-bg); transform:translateY(-1px); }
+    .leistungen-fortschritt { min-width:3.2rem; text-align:center; color:var(--text-leise); font-size:.85rem; font-variant-numeric:tabular-nums; }
+    .leistungen-hinweis { text-align:center; color:var(--text-leise); font-size:.85rem; margin-top:.65rem; }
+
+    /* Angstpatienten-Bereich */
+    .angst-layout { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(300px,.95fr); gap:3rem; align-items:start; margin-top:2.5rem; }
+    .angst-schritte { display:grid; gap:1rem; }
+    .angst-schritt { display:flex; gap:1.1rem; background:var(--white); border:1px solid var(--border); border-radius:14px; padding:1.35rem 1.5rem; }
+    .angst-nummer { width:42px; height:42px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; background:var(--petrol-bg); color:var(--text-gruen); font-family:'Fraunces',serif; font-size:1.05rem; }
+    .angst-schritt h3 { font-family:'Fraunces',serif; font-weight:400; font-size:1.12rem; margin-bottom:.35rem; }
+    .angst-schritt p { color:var(--mid); font-weight:300; line-height:1.7; font-size:.94rem; }
+    .angst-karte { background:var(--petrol); color:var(--white); border-radius:16px; padding:2rem; }
+    .angst-karte h3 { font-family:'Fraunces',serif; font-weight:400; font-size:1.55rem; line-height:1.25; margin-bottom:.8rem; }
+    .angst-karte p { color:rgba(255,255,255,.86); font-weight:300; line-height:1.75; margin-bottom:1.4rem; }
+    .angst-aktionen { display:flex; flex-wrap:wrap; gap:.7rem; }
+    .angst-aktionen a { display:inline-flex; align-items:center; justify-content:center; padding:.85rem 1.25rem; border-radius:7px; text-decoration:none; font-weight:600; font-size:.9rem; }
+    .angst-aktionen .angst-tel { background:var(--white); color:var(--text-gruen); }
+    .angst-aktionen .angst-mail { border:1.5px solid rgba(255,255,255,.65); color:var(--white); }
+    .hours-row-v4.heute { background:var(--petrol-bg); border-radius:8px; padding-left:.65rem; padding-right:.65rem; font-weight:600; }
+    .mob-aktionen { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; margin-top:1.6rem; }
+    .mobile-menu .mob-aktion {
+      display:flex; align-items:center; justify-content:center; gap:.5rem;
+      padding:.95rem .7rem; border:1.5px solid var(--petrol-mid); border-radius:8px;
+      font-size:.95rem; font-weight:600; text-align:center;
+    }
+    .mobile-menu .mob-bewerben {
+      display:flex; align-items:center; justify-content:center;
+      margin-top:1.6rem; padding:1rem; border-radius:8px;
+      background:var(--petrol); color:var(--white); font-size:1.05rem; font-weight:600;
+      border-bottom:none; text-align:center;
+    }
+    @media (max-width:1100px) {
+      .leistungen-grid .leistung-card { flex-basis:46%; }
+      .hero-bild::before { width:min(44vw,520px); right:3%; top:32%; }
+    }
+    @media (max-width:900px) {
+      .angst-layout { grid-template-columns:1fr; gap:1.5rem; }
+      .hero-bild::before { width:min(82vw,460px); right:6%; top:6%; }
+      .hero-status-row { margin-bottom:1.1rem; }
+    }
+    @media (max-width:600px) {
+      .leistungen-grid .karussell-klon { display:block !important; }
+      .leistungen-grid .leistung-card { flex-basis:78%; }
+      .leistungen-steuerung { gap:.65rem; }
+      .leistungen-pfeil { width:40px; height:40px; }
+      .angst-karte { padding:1.5rem; }
+      .angst-aktionen a { width:100%; }
+      .hero-pills .angst-pille { width:100%; justify-content:center; text-align:center; }
+      .mob-aktionen { grid-template-columns:1fr 1fr; }
+    }
+
     /* ── RESPONSIVE ── */
     @media (max-width: 1100px) {
       .leistungen-grid { grid-template-columns: repeat(2, 1fr); }
@@ -2228,6 +2350,7 @@
     /* Muss VOR dem Seiteninhalt laufen, sonst blitzt der Inhalt kurz auf,
        bevor er sich versteckt. Gehoert zum Block "EINBLENDEN". */
     document.documentElement.classList.add('anim-an');
+
   </script>
 </head>
 <body>
@@ -2243,7 +2366,7 @@
     <a href="#ueber" onclick="scrollToSection('ueber'); return false;">Über uns</a>
     <a href="#team" onclick="scrollToSection('team'); return false;">Team</a>
     <a href="#galerie" onclick="scrollToSection('galerie'); return false;">Galerie</a>
-    <a href="#datenschutz" onclick="showDatenschutz(); return false;">Datenschutz / Impressum</a>
+    <a href="#kontakt" onclick="scrollToSection('kontakt'); return false;">Kontakt</a>
   </div>
   <button class="nav-cta" onclick="showKarriere()">Jetzt bewerben</button>
   <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Menü">
@@ -2260,6 +2383,13 @@
   <a href="#stimmen" onclick="scrollToSection('stimmen'); closeMenu(); return false;">Bewertungen</a>
   <a href="#galerie" onclick="scrollToSection('galerie'); closeMenu(); return false;">Galerie</a>
   <a href="#kontakt" onclick="scrollToSection('kontakt'); closeMenu(); return false;">Kontakt</a>
+  <a class="mob-bewerben" href="#karriere" onclick="showKarriere(); closeMenu(); return false;">Bewerben – wir suchen Verstärkung</a>
+  <div class="mob-aktionen">
+    <a class="mob-aktion" href="tel:0723121641">Anrufen</a>
+    <a class="mob-aktion route-link" href="https://www.google.com/maps/dir/?api=1&destination=Zahnarztpraxis+Michael+Schulz,+Dillsteiner+Str.+7,+75173+Pforzheim" target="_blank" rel="noopener">Route</a>
+    <a class="mob-aktion" href="mailto:info@zahnarztpraxis-schulz.de">E-Mail</a>
+    <a class="mob-aktion" href="https://www.instagram.com/zahnarztpraxis_dr.schulz" target="_blank" rel="noopener">Instagram</a>
+  </div>
   <a href="#karriere" onclick="showKarriere(); closeMenu(); return false;">Karriere</a>
   <span class="mob-sub" onclick="showKarriere('s1'); closeMenu()">&rarr; ZFA Stelle</span>
   <span class="mob-sub" onclick="showKarriere('s2'); closeMenu()">&rarr; Azubi Stelle</span>
@@ -2285,17 +2415,28 @@
   <!-- HERO -->
   <section id="hero">
     <div class="hero-text-col">
-      <p class="eyebrow-v4 a-ruhig">Zahnarztpraxis in Pforzheim</p>
+      <div class="hero-status-row a-ruhig">
+        <p class="eyebrow-v4">Zahnarztpraxis in Pforzheim</p>
+        <a class="live-status" id="live-status" href="#kontakt" onclick="scrollToSection('kontakt'); return false;" aria-live="polite">
+          <span class="live-status-punkt" aria-hidden="true"></span>
+          <span id="live-status-text">Öffnungszeiten ansehen</span>
+        </a>
+      </div>
       <h1 class="hero-h1 a-auf a-takt-1">Ihr Lächeln ist<br><em>unsere Leidenschaft</em></h1>
       <p class="hero-sub a-auf a-takt-2">Familiengeführt seit über <span class="nbr">40&nbsp;Jahren</span>: moderne Zahnmedizin mit persönlicher Betreuung, direkt <span class="nbr">am&nbsp;Sedansplatz</span>. Wir nehmen uns <span class="nbr">Zeit&nbsp;für&nbsp;Sie</span>.</p>
       <div class="hero-cta-row a-auf a-takt-4">
         <a class="hero-cta-tel" href="tel:0723121641">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-          07231 21641
+          Beratungstermin · 07231&nbsp;21641
         </a>
         <a class="hero-cta route-link" id="route-btn" href="https://www.google.com/maps/dir/?api=1&destination=Zahnarztpraxis+Michael+Schulz,+Dillsteiner+Str.+7,+75173+Pforzheim" target="_blank" rel="noopener">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
           Route zur Praxis
+        </a>
+      </div>
+      <div class="hero-pills a-auf a-takt-4">
+        <a class="angst-pille" href="#angstpatienten" onclick="scrollToSection('angstpatienten'); return false;">
+          Angst vorm Zahnarzt? <small>„Es tut weh“ muss nicht sein – in Ruhe kennenlernen</small>
         </a>
       </div>
       <div class="hero-trust a-auf a-takt-5">
@@ -2339,7 +2480,7 @@
     <p class="eyebrow-v4 a-ruhig">Was wir bieten</p>
     <h2 class="h2-serif a-auf a-takt-1">Unsere Leistungen</h2>
     <p class="lead-text a-auf a-takt-2">Von der Vorsorge bis zur ästhetischen Behandlung: immer mit Ruhe, Sorgfalt und einem persönlichen Blick auf den Menschen. Schmerzpatienten erhalten bei uns unverzüglich einen Termin.</p>
-    <div class="leistungen-grid a-blende a-takt-3">
+    <div class="leistungen-grid a-blende a-takt-3" id="leistungen-karussell" tabindex="0" role="region" aria-label="Leistungen – mit Wischen, Pfeiltasten oder Buttons durchblättern">
       <div class="leistung-card">
         <div class="leistung-bild"><img src="images/leistung_vorsorge.webp" alt="Professionelle Zahnreinigung am Behandlungsstuhl, Zahnarztpraxis Michael Schulz in Pforzheim" width="1600" height="1000" loading="lazy" decoding="async"></div>
         <div class="leistung-icon"><img src="images/icons/prophylaxe.svg" alt="" width="48" height="48" loading="lazy" decoding="async"></div>
@@ -2397,11 +2538,49 @@
         <span class="leistung-link">Mehr erfahren <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
       </div>
     </div>
-    <div class="karussell-dots" id="leistungen-dots" aria-label="Leistungen durchblättern"></div>
+    <div class="leistungen-steuerung">
+      <button class="leistungen-pfeil" id="leistungen-zurueck" type="button" aria-label="Vorherige Leistung"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+      <div class="karussell-dots" id="leistungen-dots" aria-label="Leistungen durchblättern"></div>
+      <span class="leistungen-fortschritt" id="leistungen-fortschritt" aria-live="polite">1 / 8</span>
+      <button class="leistungen-pfeil" id="leistungen-weiter" type="button" aria-label="Nächste Leistung"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+    </div>
+    <p class="leistungen-hinweis">Wischen oder mit den Pfeilen blättern – Bild und Text gehören jeweils zur Leistung.</p>
+  </section>
+
+
+  <!-- ANGSTPATIENTEN -->
+  <section id="angstpatienten" class="section-wrap bg2">
+    <p class="eyebrow-v4 a-ruhig">Angst vorm Zahnarzt?</p>
+    <h2 class="h2-serif a-auf a-takt-1">Erst kennenlernen.<br><em>Dann in Ruhe entscheiden.</em></h2>
+    <p class="lead-text a-auf a-takt-2">Viele unserer heutigen Stammpatienten kamen einmal mit großer Angst zu uns und kommen heute ganz entspannt zur Kontrolle. Dieses Vertrauen wächst in kleinen Schritten – und genau dafür nehmen wir uns die Zeit.</p>
+    <div class="angst-layout">
+      <div class="angst-schritte">
+        <div class="angst-schritt a-karte">
+          <span class="angst-nummer" aria-hidden="true">1</span>
+          <div><h3>Ankommen ohne Druck</h3><p>Sie lernen uns und die Praxis kennen. Wir hören zu, beantworten Fragen und erklären alles in Ruhe – ohne Fachchinesisch und ohne Eile.</p></div>
+        </div>
+        <div class="angst-schritt a-karte">
+          <span class="angst-nummer" aria-hidden="true">2</span>
+          <div><h3>Gemeinsam besprechen</h3><p>Wir schauen uns Ihre Situation an und besprechen, was sinnvoll ist und was warten kann. Sie entscheiden mit, welcher Schritt als Nächstes kommt.</p></div>
+        </div>
+        <div class="angst-schritt a-karte">
+          <span class="angst-nummer" aria-hidden="true">3</span>
+          <div><h3>Schritt für Schritt behandeln</h3><p>Wir gehen in Ihrem Tempo vor und erklären jeden Schritt vorher. So wird aus „Es tut weh“ Stück für Stück ein gutes Gefühl.</p></div>
+        </div>
+      </div>
+      <div class="angst-karte a-rechts a-takt-2">
+        <h3>Beratungstermin vereinbaren</h3>
+        <p>Eine Online-Terminbuchung bieten wir bewusst nicht an. Rufen Sie uns einfach an oder schreiben Sie eine E-Mail – wir melden uns persönlich zurück und finden gemeinsam einen ruhigen Termin.</p>
+        <div class="angst-aktionen">
+          <a class="angst-tel" href="tel:0723121641">Anrufen · 07231&nbsp;21641</a>
+          <a class="angst-mail" href="mailto:info@zahnarztpraxis-schulz.de?subject=Beratungstermin">E-Mail schreiben</a>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- UEBER DIE PRAXIS -->
-  <section id="ueber" class="section-wrap bg2">
+  <section id="ueber" class="section-wrap bgwhite">
     <img class="abschnitt-icon a-zoom" src="images/icons/bildschirm.svg" alt="" width="44" height="44" loading="lazy" decoding="async">
     <p class="eyebrow-v4 a-ruhig">Wer wir sind</p>
     <h2 class="h2-serif a-auf a-takt-1">Über die Praxis</h2>
@@ -4636,6 +4815,107 @@
     img.addEventListener('error', () => slot.classList.remove('has-image'));
     if (img.complete) update();
   });
+  /* ── LIVE-OEFFNUNGSSTATUS ──
+     Echte Zeiten aus dem Kontaktbereich:
+     Mo/Di/Do 08–12 und 14–18, Mi/Fr 08–12, Sa/So geschlossen.
+     Gerechnet wird in der Zeitzone der Praxis (Europe/Berlin),
+     nicht in der Zeitzone des Besuchers. */
+  (function () {
+    const statusEl = document.getElementById('live-status');
+    const textEl = document.getElementById('live-status-text');
+    if (!statusEl || !textEl) return;
+    const ZEITEN = {
+      1: [[8,12],[14,18]], 2: [[8,12],[14,18]], 3: [[8,12]],
+      4: [[8,12],[14,18]], 5: [[8,12]], 6: [], 0: []
+    };
+    const TAGE = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+    function berlinJetzt() {
+      const teile = new Intl.DateTimeFormat('de-DE', {
+        timeZone:'Europe/Berlin', weekday:'short', hour:'2-digit', minute:'2-digit', hour12:false
+      }).formatToParts(new Date());
+      const wert = t => (teile.find(x => x.type === t) || {}).value || '';
+      const tagMap = {So:0, Mo:1, Di:2, Mi:3, Do:4, Fr:5, Sa:6};
+      return { tag: tagMap[wert('weekday')] ?? new Date().getDay(),
+               minuten: parseInt(wert('hour'),10)*60 + parseInt(wert('minute'),10) };
+    }
+    function uhr(h) { return String(h).padStart(2,'0') + ':00'; }
+    function aktualisieren() {
+      const { tag, minuten } = berlinJetzt();
+      const heute = ZEITEN[tag] || [];
+      let offenBis = null, naechste = null;
+      for (const [von,bis] of heute) {
+        if (minuten >= von*60 && minuten < bis*60) offenBis = bis;
+        if (!naechste && minuten < von*60) naechste = { tag, von, wann:'heute' };
+      }
+      if (!offenBis && !naechste) {
+        for (let i=1;i<=7;i++) {
+          const t = (tag+i)%7;
+          if ((ZEITEN[t]||[]).length) {
+            naechste = { tag:t, von:ZEITEN[t][0][0], wann:(i===1 ? 'morgen' : TAGE[t]) };
+            break;
+          }
+        }
+      }
+      statusEl.classList.toggle('ist-offen', !!offenBis);
+      statusEl.classList.toggle('ist-geschlossen', !offenBis);
+      textEl.textContent = offenBis
+        ? 'Jetzt geöffnet · bis ' + uhr(offenBis) + ' Uhr'
+        : 'Gerade geschlossen · öffnet ' + naechste.wann + ' um ' + uhr(naechste.von) + ' Uhr';
+      /* Heutigen Tag in der Oeffnungszeiten-Liste hervorheben */
+      document.querySelectorAll('.hours-row-v4').forEach((row,i) => {
+        const zeilenTage = [1,2,3,4,5,6];
+        row.classList.toggle('heute', zeilenTage[i] === tag || (tag===0 && i===5));
+      });
+    }
+    aktualisieren();
+    setInterval(aktualisieren, 60000);
+  })();
+
+  /* ── LEISTUNGEN: Pfeile, Tastatur und Fortschritt ──
+     Das Wischen selbst macht der Browser (scroll-snap); auf dem Handy
+     zusaetzlich das bestehende Karussell mit Endlos-Schleife. */
+  (function () {
+    const grid = document.getElementById('leistungen-karussell');
+    const fortschritt = document.getElementById('leistungen-fortschritt');
+    if (!grid) return;
+    const echte = () => [...grid.querySelectorAll('.leistung-card:not(.karussell-klon)')];
+    function schritt(richtung) {
+      const karten = echte();
+      if (!karten.length) return;
+      const breite = karten[0].offsetWidth + 20;
+      grid.scrollBy({ left: richtung * breite, behavior:'smooth' });
+    }
+    const zurueck = document.getElementById('leistungen-zurueck');
+    const weiter = document.getElementById('leistungen-weiter');
+    if (zurueck) zurueck.addEventListener('click', () => schritt(-1));
+    if (weiter) weiter.addEventListener('click', () => schritt(1));
+    grid.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); schritt(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); schritt(-1); }
+      if (e.key === 'Home') { e.preventDefault(); grid.scrollTo({left:0, behavior:'smooth'}); }
+      if (e.key === 'End') { e.preventDefault(); grid.scrollTo({left:grid.scrollWidth, behavior:'smooth'}); }
+    });
+    function fortschrittAktualisieren() {
+      const karten = echte();
+      if (!karten.length || !fortschritt) return;
+      const mitte = grid.scrollLeft + grid.clientWidth*0.22;
+      let best = 0, dist = Infinity;
+      karten.forEach((k,i) => {
+        const d = Math.abs(k.offsetLeft + k.offsetWidth/2 - mitte);
+        if (d < dist) { dist = d; best = i; }
+      });
+      fortschritt.textContent = (best+1) + ' / ' + karten.length;
+      if (window.innerWidth > 600) {
+        document.querySelectorAll('#leistungen-dots button').forEach((d,i) =>
+          d.classList.toggle('active', i === best));
+      }
+    }
+    grid.addEventListener('scroll', () => requestAnimationFrame(fortschrittAktualisieren), { passive:true });
+    window.addEventListener('resize', fortschrittAktualisieren);
+    fortschrittAktualisieren();
+  })();
+
+
 </script>
 </body>
 </html>
