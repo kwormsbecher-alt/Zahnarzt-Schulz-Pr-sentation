@@ -1634,6 +1634,8 @@
     }
     .bewertung-fab:hover { box-shadow: 0 12px 28px rgba(46,51,48,0.2); transform: translateY(-2px); }
     .bewertung-fab.allein { right: 1.5rem; }
+    /* Im Bewertungsabschnitt selbst wird der Knopf nicht mehr gebraucht */
+    .bewertung-fab.am-ziel { opacity: 0; pointer-events: none; transform: scale(0.55); }
     .bewertung-fab-g { position: relative; display: flex; flex-shrink: 0; }
     .bewertung-fab-stern {
       position: absolute; top: -7px; right: -7px;
@@ -3649,6 +3651,16 @@
       });
     }, { threshold: 0 });
     obs.observe(kontakt);
+
+    /* Ist man im Bewertungsabschnitt angekommen, hat der Knopf dorthin
+       seinen Zweck erfuellt — er blendet sich aus und kommt erst wieder,
+       wenn man den Abschnitt verlaesst. */
+    const stimmen = document.getElementById('stimmen');
+    if (bew && stimmen) {
+      new IntersectionObserver((entries) => {
+        entries.forEach(e => bew.classList.toggle('am-ziel', e.isIntersecting));
+      }, { threshold: 0 }).observe(stimmen);
+    }
   })();
 
   /* kontakt-breite: Der Bewertungsknopf steht links neben dem Kontakt-Knopf.
