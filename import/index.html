@@ -1415,6 +1415,26 @@
     }
     .cta-petrol-box h4 { font-family: 'Fraunces', serif; font-size: 1.1rem; font-weight: 400; margin-bottom: 0.5rem; }
     .cta-petrol-box p { font-size: 0.84rem; color: rgba(255,255,255,0.75); line-height: 1.6; margin-bottom: 1.25rem; font-weight: 300; }
+    /* Die beiden ruhigen Wege unter dem Formular-Knopf */
+    .bewerb-wege {
+      margin-top: 1.25rem; padding-top: 1.1rem;
+      border-top: 1px solid rgba(255,255,255,0.18);
+      display: flex; flex-direction: column; gap: 0.85rem;
+    }
+    .bewerb-weg {
+      display: flex; align-items: center; gap: 0.7rem;
+      color: rgba(255,255,255,0.8); text-decoration: none;
+      font-size: 0.78rem; font-weight: 300; line-height: 1.45;
+      transition: color 0.15s;
+      overflow-wrap: anywhere;   /* die lange Adresse darf umbrechen */
+    }
+    .bewerb-weg strong { font-weight: 600; color: #fff; }
+    .bewerb-weg:hover { color: #fff; }
+    .bewerb-weg-icon {
+      width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
+      background: rgba(255,255,255,0.14);
+      display: flex; align-items: center; justify-content: center;
+    }
     .btn-white-sm {
       display: block; text-align: center; width: 100%;
       padding: 0.75rem; background: white; color: var(--text-gruen);
@@ -3137,10 +3157,29 @@
             <li>Langfristige Perspektive in Pforzheim</li>
           </ul>
         </div>
+        <!-- DREI WEGE ZUR BEWERBUNG — nicht jeder mag Formulare. Wer lieber
+             anruft oder eine Mail schreibt, soll das genauso einfach finden.
+             Die Adresse steht hier im Markup und zusaetzlich im Skript
+             (Suchbegriff BEWERBUNG_MAIL); wird sie geaendert, bitte an
+             beiden Stellen. -->
         <div class="cta-petrol-box">
           <h4>Klingt das nach Ihnen?</h4>
-          <p>Senden Sie uns Ihre Bewerbung direkt. Wir melden uns schnellstmöglich.</p>
+          <p>Drei Wege — nehmen Sie den, der Ihnen am liebsten ist.</p>
           <button class="btn-white-sm" onclick="showBewerbung()">Zum Bewerbungsformular</button>
+          <div class="bewerb-wege">
+            <a class="bewerb-weg" href="mailto:bewerbung@zahnarztpraxis-schulz.de?subject=Bewerbung%20%E2%80%93%20Zahnarztpraxis%20Michael%20Schulz">
+              <span class="bewerb-weg-icon" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg>
+              </span>
+              <span><strong>Per E-Mail</strong><br>bewerbung@zahnarztpraxis-schulz.de</span>
+            </a>
+            <a class="bewerb-weg" href="tel:0723121641">
+              <span class="bewerb-weg-icon" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              </span>
+              <span><strong>Oder rufen Sie an</strong><br><span class="nbr">07231&nbsp;21641</span></span>
+            </a>
+          </div>
         </div>
       </div>
     </div>
