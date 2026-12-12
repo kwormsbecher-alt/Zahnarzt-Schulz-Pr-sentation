@@ -773,6 +773,17 @@
     /* Oben verankert: weicht ein Foto leicht vom 4:5-Format ab, wird
        unten beschnitten, nie am Kopf */
     .team-photo-v4 img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+    /* Auszubildende: solange es keine Fotos gibt, steht hier eine
+       gezeichnete Figur statt eines grauen Platzhalters. Sie wird nicht
+       beschnitten, sondern mittig in die Flaeche gestellt. */
+    .team-photo-v4.ist-figur {
+      background: var(--bg2);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .team-photo-v4.ist-figur img {
+      width: 72%; height: auto; object-fit: contain;
+      border-radius: 50%;
+    }
     /* Ausgleich nur fuer dieses Foto: Es ist tiefer geschnitten (Augen bei
        ca. 50 % statt 45 % der Hoehe wie bei den anderen drei). Leicht
        vergroessert und vom unteren Rand aus angehoben, damit alle vier
@@ -2523,22 +2534,28 @@
         <div class="team-role-v4">Stuhlassistenz &amp; Prophylaxe</div>
       </div>
       <div class="a-karte team-card-v4">
-        <div class="team-photo-v4 image-slot">
-          <img src="images/team-platzhalter.svg" alt="Platzhalter fuer ein Portraet von Damla Kartal, Auszubildende in der Zahnarztpraxis Michael Schulz in Pforzheim" width="800" height="1000" loading="lazy" decoding="async">
+        <div class="team-photo-v4 image-slot ist-figur">
+          <!-- Gezeichnete Figur statt Foto: Damla Kartal hat noch kein Portraet.
+               Sobald eins da ist, einfach src und die Klasse "ist-figur" tauschen. -->
+          <img src="images/avatare/avatar-za-1.svg" alt="Gezeichnete Figur als Platzhalter fuer ein Portraet von Damla Kartal, Auszubildende in der Zahnarztpraxis Michael Schulz in Pforzheim" width="100" height="100" loading="lazy" decoding="async">
         </div>
         <div class="team-name-v4">Damla Kartal</div>
         <div class="team-role-v4">Auszubildende ZFA</div>
       </div>
       <div class="a-karte team-card-v4">
-        <div class="team-photo-v4 image-slot">
-          <img src="images/team-platzhalter.svg" alt="Platzhalter fuer ein Portraet von Agnesa Morina, Auszubildende in der Zahnarztpraxis Michael Schulz in Pforzheim" width="800" height="1000" loading="lazy" decoding="async">
+        <div class="team-photo-v4 image-slot ist-figur">
+          <!-- Gezeichnete Figur statt Foto: Agnesa Morina hat noch kein Portraet.
+               Sobald eins da ist, einfach src und die Klasse "ist-figur" tauschen. -->
+          <img src="images/avatare/avatar-za-2.svg" alt="Gezeichnete Figur als Platzhalter fuer ein Portraet von Agnesa Morina, Auszubildende in der Zahnarztpraxis Michael Schulz in Pforzheim" width="100" height="100" loading="lazy" decoding="async">
         </div>
         <div class="team-name-v4">Agnesa Morina</div>
         <div class="team-role-v4">Auszubildende ZFA</div>
       </div>
       <div class="a-karte team-card-v4">
-        <div class="team-photo-v4 image-slot">
-          <img src="images/team-platzhalter.svg" alt="Platzhalter fuer ein Portraet von Waheeda Faidi, Auszubildende in der Zahnarztpraxis Michael Schulz in Pforzheim" width="800" height="1000" loading="lazy" decoding="async">
+        <div class="team-photo-v4 image-slot ist-figur">
+          <!-- Gezeichnete Figur statt Foto: Waheeda Faidi hat noch kein Portraet.
+               Sobald eins da ist, einfach src und die Klasse "ist-figur" tauschen. -->
+          <img src="images/avatare/avatar-za-3.svg" alt="Gezeichnete Figur als Platzhalter fuer ein Portraet von Waheeda Faidi, Auszubildende in der Zahnarztpraxis Michael Schulz in Pforzheim" width="100" height="100" loading="lazy" decoding="async">
         </div>
         <div class="team-name-v4">Waheeda Faidi</div>
         <div class="team-role-v4">Auszubildende ZFA</div>
