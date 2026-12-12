@@ -3757,16 +3757,47 @@
   }
      ──────────────────────────────────────────────────────────────── */
 
-  /* ── ROUTE (Karten-App des Geraets verlinken) ── */
-  (function () {
-    const apple = /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent);
-    if (!apple) return;
-    document.querySelectorAll('.route-link').forEach(el => {
-      el.href = 'https://maps.apple.com/?daddr=Dillsteiner%20Str.%207,%2075173%20Pforzheim';
-    });
-  })();
+  /* Die frueher hier stehende Karten-Weiche ist entfallen: sie hat nur
+     die Knoepfe mit der Klasse "route-link" umgestellt, also zwei von
+     vier. Dadurch oeffnete mal Karten und mal Google. Der Ersatz steht
+     weiter unten, Suchbegriff: karten-app */
 
   /* ── SCROLL HELPERS ── */
+  /* ╔═══ ROUTE: PASSENDE KARTEN-APP ═══════════════════════════════════╗
+     Im Markup steht ueberall ein Google-Maps-Link — der funktioniert
+     immer und auch ohne JavaScript. Auf iPhone und iPad wird er hier
+     durch einen Apple-Karten-Link ersetzt, weil sich sonst Google Maps
+     aufdraengt, obwohl auf dem Geraet Karten die Standard-App ist.
+
+     Einen Link, der auf JEDEM System die eingestellte Standard-App
+     oeffnet, gibt es nicht — jedes System hat seine eigene Adressform.
+     Mehr dazu steht unten bei ANDROID.
+     Suchbegriff: karten-app */
+  (function () {
+    const ZIEL = 'Zahnarztpraxis Michael Schulz, Dillsteiner Str. 7, 75173 Pforzheim';
+    const ua = navigator.userAgent || '';
+    /* iPhone, iPad und Mac. iPadOS meldet sich in Safari als "Macintosh",
+       wird hier also ohnehin miterfasst.
+       Sollen Macs lieber Google Maps im Browser behalten, "|Macintosh"
+       aus der Zeile streichen. */
+    if (!/iPad|iPhone|iPod|Macintosh/.test(ua)) return;
+
+    /* ANDROID: Wer dort statt Google Maps die eingestellte Standard-App
+       moechte, ersetzt die Zeile oben durch eine Abfrage auf /Android/
+       und setzt als Adresse
+         'geo:48.888467,8.697420?q=' + encodeURIComponent('48.888467,8.697420(Zahnarztpraxis Michael Schulz)')
+       Achtung: geo: zeigt den Ort, startet aber keine Route — der Weg
+       ist dann einen Fingertipp weiter weg als jetzt. */
+
+    const neu = 'https://maps.apple.com/?daddr=' + encodeURIComponent(ZIEL) + '&dirflg=d';
+    document.querySelectorAll('a[href*="google.com/maps/dir"]').forEach(a => {
+      a.href = neu;
+      a.removeAttribute('target');   /* sonst bleibt ein leerer Tab zurueck */
+      a.removeAttribute('rel');
+    });
+  })();
+  /* ╚═══ ENDE ROUTE ══════════════════════════════════════════════════╝ */
+
   /* ╔═══ OEFFNUNGSSTATUS ══════════════════════════════════════════════╗
      Rechnet aus den Oeffnungszeiten aus, ob die Praxis gerade offen hat,
      und schreibt das Ergebnis an zwei Stellen: als Pluenktchen oben in die
