@@ -886,6 +886,16 @@
       color: #D9A520; margin-bottom: 1.1rem;
     }
     .stolz-sterne svg { width: 34px; height: 34px; display: block; }
+    /* Die ausgeschriebene Note: klein und ruhig unter dem grossen Satz.
+       Sie belegt die Aussage darueber und ist zu Google verlinkt, wo die
+       taggenaue Zahl steht. */
+    .stolz-note { margin: 0.75rem 0 1.15rem; font-size: 0.85rem; }
+    .stolz-note a {
+      color: var(--text-leise); text-decoration: none;
+      border-bottom: 1px solid var(--border2); padding-bottom: 1px;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .stolz-note a:hover { color: var(--text-gruen); border-color: var(--petrol); }
     .stolz-satz {
       font-family: 'Fraunces', Georgia, serif;
       font-size: clamp(1.6rem, 4vw, 2.3rem); line-height: 1.2;
@@ -2566,6 +2576,11 @@
         <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
       </svg>
       <p class="stolz-satz" id="stolz-satz"><span class="stolz-a">Fast 5 Sterne</span> <em class="stolz-b">bei <span class="stolz-g">Google</span></em></p>
+      <!-- NOTE PFLEGEN: Diese Zahl ist die einzige Stelle auf der Seite mit
+           einer ausgeschriebenen Bewertung. Sie muss stimmen, sonst ist es
+           eine falsche Angabe. Etwa halbjaehrlich im Google-Profil
+           nachsehen und hier nachziehen — auch die Anzahl. -->
+      <p class="stolz-note"><a href="https://maps.app.goo.gl/a6EErPNJfFF2p9xK6" target="_blank" rel="noopener">4,8 von 5 &middot; 66 Bewertungen bei Google</a></p>
       <p class="stolz-sub">Von den Menschen, die bei uns auf dem Stuhl sitzen. <span class="stolz-umbruch"></span>Darauf sind wir ein bisschen stolz.</p>
     </div>
 
@@ -2691,9 +2706,9 @@
          stimmt: dass die Bewertungen von Patienten kommen und nicht von der
          Praxis, ist die ganze Aussage. -->
     <div class="stimmen-aufruf a-blende">
-      <h3>Diese Sterne gehören Ihnen, nicht uns</h3>
-      <p>Jede einzelne Bewertung stammt von einem Menschen, der hier auf dem Stuhl saß — keine haben wir uns ausgedacht, keine gekauft. Dass wir so nah an fünf Sternen stehen, ist Ihr Verdienst. Wir geben jeden Tag unser Bestes, damit das so bleibt.</p>
-      <p>Waren Sie bei uns und sind zufrieden? Dann freuen wir uns über ein paar Zeilen bei Google. Das dauert zwei Minuten und hilft Menschen, die gerade einen Zahnarzt suchen und nicht wissen, wem sie vertrauen sollen.</p>
+      <h3>Gemeinsam fast bei fünf Sternen</h3>
+      <p>Das hier ist Teamarbeit: unsere Behandler, unsere Assistenz, unser Empfang — und Sie. Für jeden, der bei uns durch die Tür kommt, fühlen wir uns gemeinsam verantwortlich. Dass wir so nah an fünf Sternen stehen, haben wir den Menschen zu verdanken, die uns ihr Vertrauen schenken.</p>
+      <p>Waren Sie bei uns und sind zufrieden? Dann freuen wir uns über ein paar Zeilen bei Google. Das dauert zwei Minuten und hilft dem Nächsten, der gerade einen Zahnarzt sucht und nicht weiß, wem er vertrauen soll.</p>
       <span class="aufruf-wartezimmer">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></svg>
         Hängt auch bei uns im Wartezimmer
