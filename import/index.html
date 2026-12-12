@@ -1136,6 +1136,48 @@
     .hours-day-v4 { font-size: 0.88rem; color: var(--mid); font-weight: 400; }
     .hours-time-v4 { font-size: 0.84rem; color: var(--text); font-weight: 500; text-align: right; }
     .hours-closed-v4 { font-size: 0.84rem; color: var(--text-leise); }
+
+    /* ── OB GERADE GEOEFFNET IST ──────────────────────────────────────
+       Die Zeile ueber der Tabelle und das Pluenktchen oben in der Leiste
+       werden beim Laden aus den Oeffnungszeiten berechnet (Suchbegriff im
+       Skript: oeffnungsstatus). Steht JavaScript nicht zur Verfuegung,
+       bleiben beide unsichtbar und die Tabelle allein stimmt weiterhin. */
+    .jetzt-zeile {
+      display: none; align-items: center; gap: 0.6rem;
+      margin-bottom: 1rem; padding: 0.7rem 0.95rem;
+      background: var(--white); border-radius: 10px;
+      border: 1px solid var(--border2);
+      font-size: 0.86rem; font-weight: 600; color: var(--text);
+    }
+    .jetzt-zeile.da { display: flex; }
+    .jetzt-punkt {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--text-leise); flex-shrink: 0;
+    }
+    .jetzt-zeile.offen .jetzt-punkt { background: #4E8C52; }
+    .jetzt-zeile.zu .jetzt-punkt { background: #B4553A; }
+    /* Der heutige Tag wird in der Tabelle hervorgehoben */
+    .hours-row-v4.heute {
+      background: var(--petrol-bg); border-radius: 8px;
+      padding: 0.35rem 0.6rem; margin: -0.35rem -0.6rem;
+    }
+    .hours-row-v4.heute .hours-day-v4 { color: var(--text); font-weight: 600; }
+    .hours-row-v4.heute .hours-day-v4::after {
+      content: " · heute"; font-weight: 400; color: var(--text-gruen); font-size: 0.8rem;
+    }
+
+    /* Das Pluenktchen in der Kopfleiste, direkt hinter dem Ortszusatz */
+    .nav-status {
+      display: none; align-items: center; gap: 0.3rem;
+      margin-left: 0.5rem; font-weight: 600; letter-spacing: 0;
+      text-transform: none;
+    }
+    .nav-status.da { display: inline-flex; }
+    .nav-status .jetzt-punkt { width: 7px; height: 7px; }
+    .nav-status.offen { color: #3F7343; }
+    .nav-status.offen .jetzt-punkt { background: #4E8C52; }
+    .nav-status.zu { color: var(--text-leise); }
+    .nav-status.zu .jetzt-punkt { background: #B4553A; }
     .contact-row-v4 {
       display: flex; align-items: center; gap: 0.85rem;
       font-size: 0.9rem; font-weight: 500; color: var(--text);
@@ -2296,7 +2338,7 @@
 <nav id="main-nav">
   <div class="nav-logo" onclick="scrollToSection('hero')">
     Zahnarztpraxis Michael Schulz
-    <small>Pforzheim &middot; Sedansplatz</small>
+    <small>Pforzheim &middot; Sedansplatz<span class="nav-status" id="nav-status" aria-live="polite"><span class="jetzt-punkt"></span><span class="nav-status-text"></span></span></small>
   </div>
   <div class="nav-links" id="nav-links">
     <a href="#leistungen" onclick="scrollToSection('leistungen'); return false;">Leistungen</a>
@@ -2831,13 +2873,15 @@
     <div class="kontakt-layout ohne-foto">
       <div class="kontakt-zeiten">
         <div class="kontakt-col-title">Öffnungszeiten</div>
+        <!-- Wird vom Skript gefuellt, siehe Suchbegriff "oeffnungsstatus" -->
+        <p class="jetzt-zeile" id="jetzt-zeile" aria-live="polite"><span class="jetzt-punkt"></span><span id="jetzt-text"></span></p>
         <div class="hours-list-v4">
-          <div class="hours-row-v4"><span class="hours-day-v4">Montag</span><span class="hours-time-v4">08:00 – 12:00 &middot; 14:00 – 18:00</span></div>
-          <div class="hours-row-v4"><span class="hours-day-v4">Dienstag</span><span class="hours-time-v4">08:00 – 12:00 &middot; 14:00 – 18:00</span></div>
-          <div class="hours-row-v4"><span class="hours-day-v4">Mittwoch</span><span class="hours-time-v4">08:00 – 12:00</span></div>
-          <div class="hours-row-v4"><span class="hours-day-v4">Donnerstag</span><span class="hours-time-v4">08:00 – 12:00 &middot; 14:00 – 18:00</span></div>
-          <div class="hours-row-v4"><span class="hours-day-v4">Freitag</span><span class="hours-time-v4">08:00 – 12:00</span></div>
-          <div class="hours-row-v4"><span class="hours-day-v4">Samstag &amp; Sonntag</span><span class="hours-closed-v4">Geschlossen</span></div>
+          <div class="hours-row-v4" data-tage="1"><span class="hours-day-v4">Montag</span><span class="hours-time-v4">08:00 – 12:00 &middot; 14:00 – 18:00</span></div>
+          <div class="hours-row-v4" data-tage="2"><span class="hours-day-v4">Dienstag</span><span class="hours-time-v4">08:00 – 12:00 &middot; 14:00 – 18:00</span></div>
+          <div class="hours-row-v4" data-tage="3"><span class="hours-day-v4">Mittwoch</span><span class="hours-time-v4">08:00 – 12:00</span></div>
+          <div class="hours-row-v4" data-tage="4"><span class="hours-day-v4">Donnerstag</span><span class="hours-time-v4">08:00 – 12:00 &middot; 14:00 – 18:00</span></div>
+          <div class="hours-row-v4" data-tage="5"><span class="hours-day-v4">Freitag</span><span class="hours-time-v4">08:00 – 12:00</span></div>
+          <div class="hours-row-v4" data-tage="6 0"><span class="hours-day-v4">Samstag &amp; Sonntag</span><span class="hours-closed-v4">Geschlossen</span></div>
         </div>
       </div>
       <div class="kontakt-wege">
@@ -3581,6 +3625,101 @@
   })();
 
   /* ── SCROLL HELPERS ── */
+  /* ╔═══ OEFFNUNGSSTATUS ══════════════════════════════════════════════╗
+     Rechnet aus den Oeffnungszeiten aus, ob die Praxis gerade offen hat,
+     und schreibt das Ergebnis an zwei Stellen: als Pluenktchen oben in die
+     Kopfleiste und als Zeile ueber die Tabelle im Kontaktbereich.
+
+     ZEITEN AENDERN: nur die Tabelle ZEITEN unten anpassen — Minuten ab
+     Mitternacht, also 8:00 = 480, 12:00 = 720, 14:00 = 840, 18:00 = 1080.
+     Die sichtbare Tabelle im Kontaktbereich ist davon unabhaengig und muss
+     getrennt geaendert werden. Beide muessen zusammenpassen!
+     Zum Entfernen: diesen Block, die Regeln ".jetzt-zeile"/".nav-status"
+     und die beiden Stellen im Markup loeschen. */
+  (function () {
+    /* 0 = Sonntag, 1 = Montag ... 6 = Samstag */
+    const ZEITEN = {
+      1: [[480, 720], [840, 1080]],
+      2: [[480, 720], [840, 1080]],
+      3: [[480, 720]],
+      4: [[480, 720], [840, 1080]],
+      5: [[480, 720]],
+      6: [], 0: []
+    };
+    const TAGNAME = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+
+    /* Die Praxis steht in Pforzheim — der Besucher vielleicht nicht.
+       Deshalb wird nicht die Uhr des Geraets genommen, sondern die Zeit
+       in Deutschland. */
+    function jetztInDeutschland() {
+      try {
+        return new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Berlin' }));
+      } catch (e) {
+        return new Date();   /* sehr alter Browser: dann eben Geraetezeit */
+      }
+    }
+    function uhr(minuten) {
+      const s = String(Math.floor(minuten / 60)).padStart(2, '0');
+      const m = String(minuten % 60).padStart(2, '0');
+      return s + ':' + m;
+    }
+
+    function status() {
+      const jetzt = jetztInDeutschland();
+      const tag = jetzt.getDay();
+      const min = jetzt.getHours() * 60 + jetzt.getMinutes();
+
+      for (const [von, bis] of (ZEITEN[tag] || [])) {
+        if (min >= von && min < bis) {
+          return { offen: true, text: 'Jetzt geöffnet · bis ' + uhr(bis) + ' Uhr', kurz: 'Jetzt geöffnet' };
+        }
+      }
+      /* Nicht offen: den naechsten Beginn suchen, bis zu sieben Tage voraus */
+      for (let i = 0; i < 8; i++) {
+        const t = (tag + i) % 7;
+        for (const [von] of (ZEITEN[t] || [])) {
+          if (i > 0 || von > min) {
+            const wann = i === 0 ? 'heute' : (i === 1 ? 'morgen' : 'am ' + TAGNAME[t]);
+            return { offen: false,
+                     text: 'Gerade geschlossen · öffnet ' + wann + ' um ' + uhr(von) + ' Uhr',
+                     kurz: 'Geschlossen' };
+          }
+        }
+      }
+      return null;   /* keine Zeiten hinterlegt: dann lieber nichts behaupten */
+    }
+
+    function zeigen() {
+      const s = status();
+      if (!s) return;
+      const zeile = document.getElementById('jetzt-zeile');
+      if (zeile) {
+        document.getElementById('jetzt-text').textContent = s.text;
+        zeile.classList.add('da');
+        zeile.classList.toggle('offen', s.offen);
+        zeile.classList.toggle('zu', !s.offen);
+      }
+      const oben = document.getElementById('nav-status');
+      if (oben) {
+        oben.querySelector('.nav-status-text').textContent = s.kurz;
+        oben.classList.add('da');
+        oben.classList.toggle('offen', s.offen);
+        oben.classList.toggle('zu', !s.offen);
+      }
+      /* Heutigen Tag in der Tabelle hervorheben */
+      const heute = String(jetztInDeutschland().getDay());
+      document.querySelectorAll('.hours-row-v4[data-tage]').forEach(z => {
+        z.classList.toggle('heute', z.dataset.tage.split(' ').indexOf(heute) !== -1);
+      });
+    }
+
+    zeigen();
+    /* Jede Minute nachsehen: wer die Seite laenger offen hat, soll nicht
+       "geöffnet" lesen, wenn gerade abgeschlossen wurde. */
+    setInterval(zeigen, 60000);
+  })();
+  /* ╚═══ ENDE OEFFNUNGSSTATUS ════════════════════════════════════════╝ */
+
   /* ── NACHSTEUERN NACH EINEM SPRUNG ──
      Waehrend sanft gescrollt wird, laden unterwegs Bilder nach und auf dem
      Handy faehrt die Adressleiste ein. Beides aendert die Seitenhoehe, und
