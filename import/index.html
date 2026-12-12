@@ -2046,14 +2046,59 @@
     /* ── FOOTER ── */
     footer {
       background: var(--text);
-      padding: 2.5rem 4rem 2rem;
+      /* Unten reichlich Platz: die schwebenden Knoepfe rechts unten wuerden
+         sonst am Seitenende genau auf der Copyright-Zeile liegen. */
+      padding: 2.5rem 4rem 6rem;
     }
+    /* Drei Spalten: Marke, Wegweiser, Kontakt. Auf schmalen Geraeten
+       rutschen sie untereinander (siehe Handy-Regeln weiter unten). */
     .footer-inner {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 2rem;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1.2fr;
+      gap: 2.5rem 3rem;
+      align-items: start;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .footer-spalten-titel {
+      font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em;
+      text-transform: uppercase; color: rgba(255,255,255,0.85);
+      margin-bottom: 1rem;
+    }
+    .footer-satz {
+      font-size: 0.82rem; line-height: 1.75; font-weight: 300;
+      color: rgba(255,255,255,0.62); margin-top: 0.9rem; max-width: 30ch;
+    }
+    .footer-nav { display: flex; flex-direction: column; gap: 0.65rem; }
+    .footer-nav a {
+      font-size: 0.85rem; font-weight: 300; color: rgba(255,255,255,0.62);
+      text-decoration: none; cursor: pointer; transition: color 0.15s;
+      width: fit-content;
+    }
+    .footer-nav a:hover { color: rgba(255,255,255,0.95); }
+    .footer-kontakt {
+      font-size: 0.85rem; font-weight: 300; line-height: 1.8;
+      color: rgba(255,255,255,0.62);
+      font-style: normal;   /* <address> waere sonst kursiv */
+    }
+    .footer-kontakt a { color: inherit; text-decoration: none; transition: color 0.15s; }
+    .footer-kontakt a:hover { color: rgba(255,255,255,0.95); }
+    .footer-kontakt strong { font-weight: 500; color: rgba(255,255,255,0.88); }
+    /* Der Oeffnungsstatus auch hier unten — wer bis zum Fuss scrollt, will
+       oft gerade wissen, ob noch jemand da ist. */
+    .footer-status {
+      display: none; align-items: center; gap: 0.45rem;
+      margin-top: 0.9rem; font-size: 0.82rem; font-weight: 500;
+    }
+    .footer-status.da { display: flex; }
+    .footer-status.offen { color: #9BD3A0; }
+    .footer-status.offen .jetzt-punkt { background: #7FC185; }
+    .footer-status.zu { color: rgba(255,255,255,0.55); }
+    .footer-status.zu .jetzt-punkt { background: #C9735A; }
+    /* Die untere Leiste mit Rechtlichem, Netzwerken und Copyright */
+    .footer-unten {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 1.5rem; flex-wrap: wrap; padding-top: 1.5rem;
     }
     .footer-brand {
       font-family: 'Fraunces', serif;
@@ -2156,11 +2201,15 @@
       .karriere-layout-v4 { grid-template-columns: 1fr; }
       .impressum-grid-v4 { grid-template-columns: 1fr; }
       .impressum-box-v4.full-v4 { grid-column: span 1; }
-      footer { padding: 2.5rem 1.5rem 1.75rem; }
-      .footer-inner { flex-direction: column; align-items: flex-start; gap: 1.5rem; }
+      footer { padding: 2.5rem 1.5rem 5.5rem; }
+      /* Auf Tablet zwei Spalten, auf dem Handy (weiter unten) nur noch eine */
+      .footer-inner { grid-template-columns: 1fr 1fr; gap: 2rem; }
+      .footer-unten { flex-direction: column; align-items: flex-start; gap: 1rem; }
       .karriere-v4, .form-page-v4, .impressum-v4 { padding: 4rem 1.5rem; }
     }
     @media (max-width: 600px) {
+      .footer-inner { grid-template-columns: 1fr; gap: 2rem; }
+      .footer-satz { max-width: none; }
       .kontakt-layout { grid-template-columns: 1fr; grid-template-areas: "foto" "zeiten" "wege"; }
       .kontakt-layout.ohne-foto { grid-template-columns: 1fr; grid-template-areas: "zeiten" "wege"; }
       .kontakt-foto { width: 96px; height: 96px; }
@@ -2911,30 +2960,63 @@
   </section>
 
   <!-- FOOTER -->
+  <!-- FUSSZEILE — drei Spalten: wer wir sind, wohin man springt, wie man
+       uns erreicht. Darunter das Rechtliche. Die Adresse hier unten ist
+       Teil der Anbieterkennzeichnung und sollte stehen bleiben. -->
   <footer>
     <div class="footer-inner">
-      <div class="footer-brand">
-        Zahnarztpraxis Michael Schulz
-        <small>Pforzheim am Sedansplatz</small>
-      </div>
-      <div class="footer-right">
-        <nav class="footer-links">
-          <a href="#karriere" onclick="showKarriere(); return false;">Karriere</a>
-          <a href="#impressum" onclick="showImpressum(); return false;">Impressum</a>
-          <a href="#datenschutz" onclick="showDatenschutz(); return false;">Datenschutz</a>
-          <a href="#cookies" onclick="zeigeCookieBanner(); return false;">Cookie-Einstellungen</a>
-        </nav>
+
+      <div>
+        <div class="footer-brand">
+          Zahnarztpraxis Michael Schulz
+          <small>Pforzheim am Sedansplatz</small>
+        </div>
+        <p class="footer-satz">Familiengeführt seit über 40 Jahren. Moderne Zahnmedizin
+          mit persönlicher Betreuung — und Zeit für jeden einzelnen Patienten.</p>
         <div class="footer-social">
-          <a class="footer-soc-btn" href="https://www.instagram.com/zahnarztpraxis_dr.schulz" target="_blank" rel="noopener" aria-label="Instagram">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+          <a class="footer-soc-btn" href="https://www.instagram.com/zahnarztpraxis_dr.schulz" target="_blank" rel="noopener" aria-label="Praxis bei Instagram">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
           </a>
-          <a class="footer-soc-btn" href="https://maps.app.goo.gl/a6EErPNJfFF2p9xK6" target="_blank" rel="noopener" aria-label="Google">
+          <a class="footer-soc-btn" href="https://maps.app.goo.gl/a6EErPNJfFF2p9xK6" target="_blank" rel="noopener" aria-label="Praxis bei Google Maps">
             <svg width="16" height="16" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
           </a>
         </div>
       </div>
+
+      <div>
+        <div class="footer-spalten-titel">Praxis</div>
+        <nav class="footer-nav">
+          <a href="#leistungen" onclick="scrollToSection('leistungen'); return false;">Leistungen</a>
+          <a href="#ueber" onclick="scrollToSection('ueber'); return false;">Über uns</a>
+          <a href="#team" onclick="scrollToSection('team'); return false;">Unser Team</a>
+          <a href="#galerie" onclick="scrollToSection('galerie'); return false;">Galerie</a>
+          <a href="#stimmen" onclick="scrollToSection('stimmen'); return false;">Bewertungen</a>
+          <a href="#karriere" onclick="showKarriere(); return false;">Karriere</a>
+        </nav>
+      </div>
+
+      <div>
+        <div class="footer-spalten-titel">Kontakt</div>
+        <address class="footer-kontakt">
+          Dillsteiner Str. 7<br>
+          75173 Pforzheim<br>
+          <a href="tel:0723121641"><strong>07231&nbsp;21641</strong></a><br>
+          <a href="https://www.google.com/maps/dir/?api=1&amp;destination=Zahnarztpraxis+Michael+Schulz,+Dillsteiner+Str.+7,+75173+Pforzheim" target="_blank" rel="noopener">Route planen</a>
+        </address>
+        <!-- wird vom Skript gefuellt, Suchbegriff: oeffnungsstatus -->
+        <p class="footer-status" id="footer-status"><span class="jetzt-punkt"></span><span class="footer-status-text"></span></p>
+      </div>
+
     </div>
-    <div class="footer-copy">&copy; 2026 Zahnarztpraxis Michael Schulz &middot; Pforzheim am Sedansplatz</div>
+
+    <div class="footer-unten">
+      <nav class="footer-links">
+        <a href="#impressum" onclick="showImpressum(); return false;">Impressum</a>
+        <a href="#datenschutz" onclick="showDatenschutz(); return false;">Datenschutz</a>
+        <a href="#cookies" onclick="zeigeCookieBanner(); return false;">Cookie-Einstellungen</a>
+      </nav>
+      <div class="footer-copy">&copy; 2026 Zahnarztpraxis Michael Schulz</div>
+    </div>
   </footer>
 
 </div><!-- /main-page -->
@@ -3705,6 +3787,13 @@
         oben.classList.add('da');
         oben.classList.toggle('offen', s.offen);
         oben.classList.toggle('zu', !s.offen);
+      }
+      const unten = document.getElementById('footer-status');
+      if (unten) {
+        unten.querySelector('.footer-status-text').textContent = s.text;
+        unten.classList.add('da');
+        unten.classList.toggle('offen', s.offen);
+        unten.classList.toggle('zu', !s.offen);
       }
       /* Heutigen Tag in der Tabelle hervorheben */
       const heute = String(jetztInDeutschland().getDay());
