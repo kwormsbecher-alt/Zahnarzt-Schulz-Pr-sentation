@@ -1031,6 +1031,17 @@
     }
     /* Steht der Aufruf davor, reicht ein kleinerer Abstand zu den Knoepfen */
     .stimmen-aufruf + .stimmen-cta { margin-top: 1.5rem; }
+    /* "oder gleich hier" zwischen Kasten und Knopf, mit feinen Linien
+       links und rechts — der klassische Trenner fuer zwei Wege. */
+    .stimmen-oder {
+      display: flex; align-items: center; gap: 0.9rem;
+      max-width: 340px; margin: 1.5rem auto 0;
+      color: var(--text-leise); font-size: 0.86rem;
+    }
+    .stimmen-oder::before, .stimmen-oder::after {
+      content: ""; flex: 1; height: 1px; background: var(--border2);
+    }
+    .stimmen-oder + .stimmen-cta { margin-top: 1.1rem; }
     /* Der Bewerten-Knopf ist der wichtigere von beiden und deshalb
        gefuellt; "alle ansehen" bleibt der ruhige zweite. */
     .btn-bewerten {
@@ -2716,9 +2727,13 @@
       <p>Waren Sie bei uns und sind zufrieden? Dann freuen wir uns über ein paar Zeilen bei Google. Das dauert zwei Minuten und hilft dem Nächsten, der gerade einen Zahnarzt sucht und nicht weiß, wem er vertrauen soll.</p>
       <span class="aufruf-wartezimmer">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></svg>
-        Hängt auch bei uns im Wartezimmer
+        Bei uns im Wartezimmer liegt ein Zettel dazu
       </span>
     </div>
+
+    <!-- Bruecke zwischen dem Zettel im Wartezimmer und dem Knopf darunter:
+         macht sichtbar, dass es zwei Wege zur Bewertung gibt. -->
+    <p class="stimmen-oder"><span>oder gleich hier</span></p>
 
     <div class="stimmen-cta">
       <!-- Direkt ins Google-Bewertungsfenster. Die lange Kennung ist die
